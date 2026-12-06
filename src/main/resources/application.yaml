@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: logistica-api
+  datasource:
+    url: jdbc:postgresql://localhost:5432/logistica
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: validate
