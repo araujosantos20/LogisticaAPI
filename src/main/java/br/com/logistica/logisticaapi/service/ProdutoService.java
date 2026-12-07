@@ -2,8 +2,11 @@ package br.com.logistica.logisticaapi.service;
 
 import br.com.logistica.logisticaapi.controller.ProdutoController;
 import br.com.logistica.logisticaapi.domain.Produto;
+import br.com.logistica.logisticaapi.dto.ProdutoRequest;
 import br.com.logistica.logisticaapi.dto.ProdutoResponse;
 import br.com.logistica.logisticaapi.repository.ProdutoRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,11 +23,40 @@ public class ProdutoService {
         this.repository = repository;
     }
 
-    public List<Produto> listarProdutos() {
-        return repository.findAll();
+    public Page<ProdutoResponse> listarProdutos(Pageable pageable) {
+        Page<Produto> produtos = repository.findAll(pageable);
+
+        return produtos.map(produto -> new ProdutoResponse(
+                        produto.getId(),
+                        produto.getSku(),
+                        produto.getNome(),
+                        produto.getCategoria(),
+                        produto.getPreco(),
+                        produto.isAtivo(),
+                        produto.getCriadoEm()
+                ));
     }
 
-    public Produto salvarProduto(ProdutoResponse dto) {
+    public ProdutoResponse buscarProdutoPorId(long id) {
+        Produto produto = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Produto não encontrado!"));
+
+        return new ProdutoResponse(
+                produto.getId(),
+                produto.getSku(),
+                produto.getNome(),
+                produto.getCategoria(),
+                produto.getPreco(),
+                produto.isAtivo(),
+                produto.getCriadoEm()
+        );
+    }
+
+    public Produto salvarProduto(ProdutoRequest dto) {
+        if(repository.existsBySku(dto.sku())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "SKU já cadastrado!");
+        }
+
         return repository.save(dto.toEntity());
     }
 
@@ -41,10 +73,10 @@ public class ProdutoService {
     }
 
     public void deletarProduto(long id) {
-        if(!repository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Produto não encontrado para exclusão");
-        }
+        Produto produtoEncontrado = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Produto não encontrado para atualização"));
 
-        repository.deleteById(id);
+        produtoEncontrado.setAtivo(false);
+        repository.save(produtoEncontrado);
     }
 }

@@ -33,7 +33,7 @@ public class Produto {
         this.preco = preco;
     }
 
-    public long getId(Long id) {
+    public long getId() {
         return this.id;
     }
 
@@ -73,7 +73,7 @@ public class Produto {
         this.preco = preco;
     }
 
-    public boolean isAtivo(boolean ativo) {
+    public boolean isAtivo() {
         return this.ativo;
     }
 
@@ -81,7 +81,7 @@ public class Produto {
         this.ativo = ativo;
     }
 
-    public LocalDateTime getCriadoEm(LocalDateTime criadoEm) {
+    public LocalDateTime getCriadoEm() {
         return this.criadoEm;
     }
 
