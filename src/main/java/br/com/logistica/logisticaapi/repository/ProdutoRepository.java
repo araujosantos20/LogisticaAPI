@@ -1,4 +1,7 @@
 package br.com.logistica.logisticaapi.repository;
 
-public interface ProdutoRepository {
+import br.com.logistica.logisticaapi.domain.Produto;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 }
