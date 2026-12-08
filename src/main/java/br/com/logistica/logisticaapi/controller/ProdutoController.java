@@ -41,7 +41,7 @@ public class ProdutoController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Produto> atualizarProduto(@PathVariable long id, @Valid @RequestBody ProdutoRequest dto) {
-        return ResponseEntity.ok(service.salvarProduto(dto));
+        return ResponseEntity.ok(service.atualizarProduto(id, dto));
     }
 
     @DeleteMapping("/{id}")

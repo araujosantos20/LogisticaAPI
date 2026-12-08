@@ -1,4 +1,8 @@
 package br.com.logistica.logisticaapi.exception;
 
-public class RecursoNaoEncontradoException {
+// Tratamento de erro 404 - Not Found
+public class RecursoNaoEncontradoException extends RuntimeException{
+    public RecursoNaoEncontradoException(String mensagem) {
+        super(mensagem);
+    }
 }
