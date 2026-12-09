@@ -1,0 +1,65 @@
+package br.com.logistica.logisticaapi.service;
+
+import br.com.logistica.logisticaapi.domain.Armazem;
+import br.com.logistica.logisticaapi.dto.ArmazemRequest;
+import br.com.logistica.logisticaapi.dto.ArmazemResponse;
+import br.com.logistica.logisticaapi.exception.RecursoNaoEncontradoException;
+import br.com.logistica.logisticaapi.repository.ArmazemRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+public class ArmazemService {
+
+    private final ArmazemRepository repository;
+
+    public ArmazemService(ArmazemRepository repository) {
+        this.repository = repository;
+    }
+
+    public Page<ArmazemResponse> listarArmazem(Pageable pageable) {
+        Page<Armazem> armazems = repository.findAll(pageable);
+
+        return armazems.map(armazem -> new ArmazemResponse(
+                armazem.getId(),
+                armazem.getNome(),
+                armazem.getLocalicazao(),
+                armazem.isAtivo()
+        ));
+    }
+
+    public ArmazemResponse buscarPorId(long id) {
+        Armazem armazem = repository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Armazem não encontrado!"));
+
+        return new ArmazemResponse(
+                armazem.getId(),
+                armazem.getNome(),
+                armazem.getLocalicazao(),
+                armazem.isAtivo()
+        );
+    }
+
+    public Armazem salvarArmazem(ArmazemRequest dto) {
+        return repository.save(dto.toEntity());
+    }
+
+    public Armazem atualizarArmazem(long id, ArmazemResponse dto) {
+        Armazem armazemEncontrado = repository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Armazem não encontrado para atualização"));
+
+        armazemEncontrado.setId(dto.id());
+        armazemEncontrado.setNome(dto.nome());
+        armazemEncontrado.setLocalicazao(dto.localizacao());
+
+        return repository.save(armazemEncontrado);
+    }
+
+    public void deletarArmazem(long id, ArmazemResponse dto) {
+        Armazem armazemEncontrado = repository.findById(id)
+                        .orElseThrow(() -> new RecursoNaoEncontradoException("Armazem não encontrado para exclusão"));
+
+        armazemEncontrado.setAtivo(false);
+
+        repository.save(armazemEncontrado);
+    }
+}

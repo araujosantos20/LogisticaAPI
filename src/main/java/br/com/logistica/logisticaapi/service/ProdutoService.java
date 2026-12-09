@@ -37,7 +37,7 @@ public class ProdutoService {
 
     public ProdutoResponse buscarProdutoPorId(long id) {
         Produto produto = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Produto não encontrado!"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Produto não encontrado!"));
 
         return new ProdutoResponse(
                 produto.getId(),
