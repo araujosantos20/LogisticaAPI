@@ -39,6 +39,18 @@ public class ArmazemService {
         );
     }
 
+    public ArmazemResponse buscarPorNome(String nome) {
+        Armazem armazem = repository.findByNome(nome)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Armazém não encontrado!"));
+
+        return new ArmazemResponse(
+                armazem.getId(),
+                armazem.getNome(),
+                armazem.getLocalicazao(),
+                armazem.isAtivo()
+        );
+    }
+
     public Armazem salvarArmazem(ArmazemRequest dto) {
         return repository.save(dto.toEntity());
     }
@@ -54,7 +66,7 @@ public class ArmazemService {
         return repository.save(armazemEncontrado);
     }
 
-    public void deletarArmazem(long id, ArmazemResponse dto) {
+    public void deletarArmazem(long id) {
         Armazem armazemEncontrado = repository.findById(id)
                         .orElseThrow(() -> new RecursoNaoEncontradoException("Armazem não encontrado para exclusão"));
 
