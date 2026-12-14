@@ -12,16 +12,16 @@ public class Armazem {
     @Column(unique = true)
     private String nome;
 
-    private String localicazao;
+    private String localizacao;
     private boolean ativo;
 
     public Armazem() {
     }
 
-    public Armazem(long id, String nome, String localicazao, boolean ativo) {
+    public Armazem(long id, String nome, String localizacao, boolean ativo) {
         this.id = id;
         this.nome = nome;
-        this.localicazao = localicazao;
+        this.localizacao = localizacao;
         this.ativo = ativo;
     }
 
@@ -49,11 +49,11 @@ public class Armazem {
         this.nome = nome;
     }
 
-    public String getLocalicazao() {
-        return localicazao;
+    public String getLocalizacao() {
+        return localizacao;
     }
 
-    public void setLocalicazao(String localicazao) {
-        this.localicazao = localicazao;
+    public void setLocalizacao(String localicazao) {
+        this.localizacao = localicazao;
     }
 }

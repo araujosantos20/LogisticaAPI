@@ -7,7 +7,9 @@ import br.com.logistica.logisticaapi.exception.RecursoNaoEncontradoException;
 import br.com.logistica.logisticaapi.repository.ArmazemRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
+@Service
 public class ArmazemService {
 
     private final ArmazemRepository repository;
@@ -22,7 +24,7 @@ public class ArmazemService {
         return armazems.map(armazem -> new ArmazemResponse(
                 armazem.getId(),
                 armazem.getNome(),
-                armazem.getLocalicazao(),
+                armazem.getLocalizacao(),
                 armazem.isAtivo()
         ));
     }
@@ -34,7 +36,7 @@ public class ArmazemService {
         return new ArmazemResponse(
                 armazem.getId(),
                 armazem.getNome(),
-                armazem.getLocalicazao(),
+                armazem.getLocalizacao(),
                 armazem.isAtivo()
         );
     }
@@ -46,7 +48,7 @@ public class ArmazemService {
         return new ArmazemResponse(
                 armazem.getId(),
                 armazem.getNome(),
-                armazem.getLocalicazao(),
+                armazem.getLocalizacao(),
                 armazem.isAtivo()
         );
     }
@@ -61,7 +63,7 @@ public class ArmazemService {
 
         armazemEncontrado.setId(dto.id());
         armazemEncontrado.setNome(dto.nome());
-        armazemEncontrado.setLocalicazao(dto.localizacao());
+        armazemEncontrado.setLocalizacao(dto.localizacao());
 
         return repository.save(armazemEncontrado);
     }

@@ -12,7 +12,7 @@ public record ArmazemRequest(
     public Armazem toEntity() {
         Armazem armazem = new Armazem();
         armazem.setNome(nome);
-        armazem.setLocalicazao(localizacao);
+        armazem.setLocalizacao(localizacao);
         return armazem;
     }
 }
