@@ -13,7 +13,7 @@ public class Armazem {
     private String nome;
 
     private String localizacao;
-    private boolean ativo;
+    private boolean ativo = true;
 
     public Armazem() {
     }

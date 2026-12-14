@@ -59,25 +59,25 @@ public class ClienteService {
         );
     }
 
-    public Cliente salvarCliente(ClienteRequest dto) {
-        return repository.save(dto.toEntity());
+    public ClienteResponse salvarCliente(ClienteRequest dto) {
+        return ClienteResponse.fromEntity(repository.save(dto.toEntity()));
     }
 
-    public Cliente atualizarCliente(long id, ClienteResponse dto) {
+    public ClienteResponse atualizarCliente(long id, ClienteRequest dto) {
         Cliente clienteEncontrado = repository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado!"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado para atualização!"));
 
         clienteEncontrado.setNome(dto.nome());
         clienteEncontrado.setDocumento(dto.documento());
         clienteEncontrado.setEmail(dto.email());
         clienteEncontrado.setEndereco(dto.endereco());
 
-        return clienteEncontrado;
+        return ClienteResponse.fromEntity(repository.save(clienteEncontrado));
     }
 
     public void deletarCliente(long id) {
         Cliente clienteEncontrado = repository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado!"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado para exclusão!"));
 
         clienteEncontrado.setAtivo(false);
 

@@ -21,7 +21,7 @@ public class Produto {
     private String categoria;
     private BigDecimal preco;
     private boolean ativo = true;
-    private LocalDateTime criadoEm;
+    private LocalDateTime criadoEm = LocalDateTime.now();
 
     public Produto() {
     }

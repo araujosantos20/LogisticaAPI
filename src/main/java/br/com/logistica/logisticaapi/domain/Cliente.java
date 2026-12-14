@@ -16,7 +16,7 @@ public class Cliente {
 
     private String email;
     private String endereco;
-    private boolean ativo;
+    private boolean ativo = true;
 
     public Cliente() {
     }

@@ -5,9 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record ArmazemRequest(
-        @NotBlank @Size(min = 150) String nome,
-
-        String localizacao) {
+        @NotBlank @Size(max = 100) String nome,
+        @NotBlank @Size(max = 200) String localizacao) {
 
     public Armazem toEntity() {
         Armazem armazem = new Armazem();

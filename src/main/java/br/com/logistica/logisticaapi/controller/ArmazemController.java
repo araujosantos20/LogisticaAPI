@@ -1,6 +1,5 @@
 package br.com.logistica.logisticaapi.controller;
 
-import br.com.logistica.logisticaapi.domain.Armazem;
 import br.com.logistica.logisticaapi.dto.ArmazemRequest;
 import br.com.logistica.logisticaapi.dto.ArmazemResponse;
 import br.com.logistica.logisticaapi.service.ArmazemService;
@@ -12,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/armazem")
+@RequestMapping("/armazens")
 public class ArmazemController {
 
     private final ArmazemService service;
@@ -31,18 +30,18 @@ public class ArmazemController {
         return ResponseEntity.ok(service.buscarPorId(id));
     }
 
-    @GetMapping("/{nome}")
+    @GetMapping("/nome/{nome}")
     public ResponseEntity<ArmazemResponse> buscarPorNome(@PathVariable String nome) {
         return ResponseEntity.ok(service.buscarPorNome(nome));
     }
 
     @PostMapping
-    public ResponseEntity<Armazem> salvarArmazem(@Valid @RequestBody ArmazemRequest dto) {
+    public ResponseEntity<ArmazemResponse> salvarArmazem(@Valid @RequestBody ArmazemRequest dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.salvarArmazem(dto));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Armazem> atualizarArmazem(@PathVariable long id, @Valid @RequestBody ArmazemResponse dto) {
+    public ResponseEntity<ArmazemResponse> atualizarArmazem(@PathVariable long id, @Valid @RequestBody ArmazemRequest dto) {
         return ResponseEntity.ok(service.atualizarArmazem(id, dto));
     }
 

@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 public record ClienteRequest(
         @NotBlank @Size(max = 150) String nome,
-        @NotBlank @Size(max = 11) String documento,
+        @NotBlank @Size(max = 20) String documento,
         @NotBlank @Email String email,
         String endereco
         ) {
