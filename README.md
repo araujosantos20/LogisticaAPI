@@ -55,8 +55,8 @@ O projeto está sendo construído em fases, e cada fase fica registrada no hist�
 
 ```bash
 # 1. Clonar o repositório
-git clone https://github.com/araujosantos20/logistica-api.git
-cd logistica-api
+git clone https://github.com/araujosantos20/logisticaapi.git
+cd logisticaapi
 
 # 2. Subir o banco de dados PostgreSQL
 docker compose up -d
