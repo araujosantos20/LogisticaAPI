@@ -7,6 +7,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -34,10 +37,17 @@ public class GlobalExceptionHandler {
         return problema;
     }
 
+    // Status HTTP 400 - BAD REQUEST
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail tratarCampoInvalidado(MethodArgumentNotValidException ex) {
-        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Campo inválido!");
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Um ou mais campos são inválidos.");
         problema.setTitle("Campo inválido");
+
+        Map<String, String> erros = new HashMap<>();
+        ex.getBindingResult().getFieldErrors()
+                .forEach(erro -> erros.put(erro.getField(), erro.getDefaultMessage()));
+        problema.setProperty("campos", erros);
+
         return problema;
     }
 }

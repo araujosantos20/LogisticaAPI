@@ -19,8 +19,12 @@ public class ProdutoService {
         this.repository = repository;
     }
 
-    public Page<ProdutoResponse> listarProdutos(Pageable pageable) {
-        return repository.findAll(pageable).map(ProdutoResponse::fromEntity);
+    public Page<ProdutoResponse> listarProdutos(boolean incluirInativos, Pageable pageable) {
+        Page<Produto> produtos = incluirInativos
+                ? repository.findAll(pageable)
+                : repository.findByAtivoTrue(pageable);
+
+        return produtos.map(ProdutoResponse::fromEntity);
     }
 
     public ProdutoResponse buscarProdutoPorId(long id) {
@@ -46,6 +50,10 @@ public class ProdutoService {
         produtoEncontrado.setNome(produto.nome());
         produtoEncontrado.setCategoria(produto.categoria());
         produtoEncontrado.setPreco(produto.preco());
+
+        if(repository.existsBySkuAndIdNot(produtoEncontrado.getSku(), produtoEncontrado.getId())) {
+            throw new ConflitoException("Já existe um produto com este ID e SKU!");
+        }
 
         return ProdutoResponse.fromEntity(repository.save(produtoEncontrado));
     }

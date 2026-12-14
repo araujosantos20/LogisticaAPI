@@ -21,8 +21,8 @@ public class ClienteController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<ClienteResponse>> listarClientes(Pageable pageable) {
-        return ResponseEntity.ok(service.listarClientes(pageable));
+    public ResponseEntity<Page<ClienteResponse>> listarClientes(@RequestParam(defaultValue = "false") boolean incluirInativos, Pageable pageable) {
+        return ResponseEntity.ok(service.listarClientes(incluirInativos, pageable));
     }
 
     @GetMapping("/{id}")

@@ -3,6 +3,7 @@ package br.com.logistica.logisticaapi.service;
 import br.com.logistica.logisticaapi.domain.Armazem;
 import br.com.logistica.logisticaapi.dto.ArmazemRequest;
 import br.com.logistica.logisticaapi.dto.ArmazemResponse;
+import br.com.logistica.logisticaapi.exception.ConflitoException;
 import br.com.logistica.logisticaapi.exception.RecursoNaoEncontradoException;
 import br.com.logistica.logisticaapi.repository.ArmazemRepository;
 import org.springframework.data.domain.Page;
@@ -18,8 +19,12 @@ public class ArmazemService {
         this.repository = repository;
     }
 
-    public Page<ArmazemResponse> listarArmazem(Pageable pageable) {
-        return repository.findAll(pageable).map(ArmazemResponse::fromEntity);
+    public Page<ArmazemResponse> listarArmazens(boolean incluirInativos, Pageable pageable) {
+        Page<Armazem> armazens = incluirInativos
+                ? repository.findAll(pageable)
+                : repository.findByAtivoTrue(pageable);
+
+        return armazens.map(ArmazemResponse::fromEntity);
     }
 
     public ArmazemResponse buscarPorId(long id) {
@@ -37,6 +42,10 @@ public class ArmazemService {
     }
 
     public ArmazemResponse salvarArmazem(ArmazemRequest dto) {
+        if(!repository.existsByNome(dto.nome())) {
+            throw new ConflitoException("Já existe um armazém com este nome!");
+        }
+
         return ArmazemResponse.fromEntity(repository.save(dto.toEntity()));
     }
 
@@ -46,6 +55,10 @@ public class ArmazemService {
 
         armazemEncontrado.setNome(dto.nome());
         armazemEncontrado.setLocalizacao(dto.localizacao());
+
+        if(!repository.existsByNome(armazemEncontrado.getNome())) {
+            throw new ConflitoException("Já existe um armazém com este nome!");
+        }
 
         return ArmazemResponse.fromEntity(repository.save(armazemEncontrado));
     }

@@ -3,6 +3,7 @@ package br.com.logistica.logisticaapi.service;
 import br.com.logistica.logisticaapi.domain.Cliente;
 import br.com.logistica.logisticaapi.dto.ClienteRequest;
 import br.com.logistica.logisticaapi.dto.ClienteResponse;
+import br.com.logistica.logisticaapi.exception.ConflitoException;
 import br.com.logistica.logisticaapi.exception.RecursoNaoEncontradoException;
 import br.com.logistica.logisticaapi.repository.ClienteRepository;
 import org.springframework.data.domain.Page;
@@ -18,8 +19,12 @@ public class ClienteService {
         this.repository = repository;
     }
 
-    public Page<ClienteResponse> listarClientes(Pageable pageable) {
-        return repository.findAll(pageable).map(ClienteResponse::fromEntity);
+    public Page<ClienteResponse> listarClientes(boolean incluirInativos, Pageable pageable) {
+        Page<Cliente> clientes = incluirInativos
+                ? repository.findAll(pageable)
+                : repository.findByAtivoTrue(pageable);
+
+        return clientes.map(ClienteResponse::fromEntity);
     }
 
     public ClienteResponse buscarPorId(long id) {
@@ -37,6 +42,10 @@ public class ClienteService {
     }
 
     public ClienteResponse salvarCliente(ClienteRequest dto) {
+        if(!repository.existsByDocumento(dto.nome())) {
+            throw new ConflitoException("Já existe um cliente com este documento!");
+        }
+
         return ClienteResponse.fromEntity(repository.save(dto.toEntity()));
     }
 
@@ -48,6 +57,10 @@ public class ClienteService {
         clienteEncontrado.setDocumento(dto.documento());
         clienteEncontrado.setEmail(dto.email());
         clienteEncontrado.setEndereco(dto.endereco());
+
+        if(!repository.existsByDocumento(clienteEncontrado.getDocumento())) {
+            throw new ConflitoException("Já existe um cliente com este documento!");
+        }
 
         return ClienteResponse.fromEntity(repository.save(clienteEncontrado));
     }

@@ -21,8 +21,8 @@ public class ProdutoController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<ProdutoResponse>> listarProdutos(Pageable pageable) {
-        return ResponseEntity.ok(service.listarProdutos(pageable));
+    public ResponseEntity<Page<ProdutoResponse>> listarProdutos(@RequestParam(defaultValue = "false") boolean incluirInativos, Pageable pageable) {
+        return ResponseEntity.ok(service.listarProdutos(incluirInativos, pageable));
     }
 
     @GetMapping("/{id}")

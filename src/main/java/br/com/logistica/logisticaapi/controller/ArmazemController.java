@@ -21,8 +21,8 @@ public class ArmazemController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<ArmazemResponse>> listarProdutos(Pageable pageable) {
-        return ResponseEntity.ok(service.listarArmazem(pageable));
+    public ResponseEntity<Page<ArmazemResponse>> listarArmazens(@RequestParam(defaultValue = "false") boolean incluirInativos, Pageable pageable) {
+        return ResponseEntity.ok(service.listarArmazens(incluirInativos, pageable));
     }
 
     @GetMapping("/{id}")

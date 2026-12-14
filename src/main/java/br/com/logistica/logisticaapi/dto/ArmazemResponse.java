@@ -16,5 +16,5 @@ public record ArmazemResponse(
                 armazem.getLocalizacao(),
                 armazem.isAtivo()
         );
-    };
+    }
 }
