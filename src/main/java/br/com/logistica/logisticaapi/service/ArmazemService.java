@@ -19,38 +19,21 @@ public class ArmazemService {
     }
 
     public Page<ArmazemResponse> listarArmazem(Pageable pageable) {
-        Page<Armazem> armazems = repository.findAll(pageable);
-
-        return armazems.map(armazem -> new ArmazemResponse(
-                armazem.getId(),
-                armazem.getNome(),
-                armazem.getLocalizacao(),
-                armazem.isAtivo()
-        ));
+        return repository.findAll(pageable).map(ArmazemResponse::fromEntity);
     }
 
     public ArmazemResponse buscarPorId(long id) {
-        Armazem armazem = repository.findById(id)
+        Armazem armazemEncontrado = repository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Armazem não encontrado!"));
 
-        return new ArmazemResponse(
-                armazem.getId(),
-                armazem.getNome(),
-                armazem.getLocalizacao(),
-                armazem.isAtivo()
-        );
+        return ArmazemResponse.fromEntity(armazemEncontrado);
     }
 
     public ArmazemResponse buscarPorNome(String nome) {
-        Armazem armazem = repository.findByNome(nome)
+        Armazem armazemEncontrado = repository.findByNome(nome)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Armazém não encontrado!"));
 
-        return new ArmazemResponse(
-                armazem.getId(),
-                armazem.getNome(),
-                armazem.getLocalizacao(),
-                armazem.isAtivo()
-        );
+        return ArmazemResponse.fromEntity(armazemEncontrado);
     }
 
     public ArmazemResponse salvarArmazem(ArmazemRequest dto) {

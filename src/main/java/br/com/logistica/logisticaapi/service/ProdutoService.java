@@ -20,32 +20,14 @@ public class ProdutoService {
     }
 
     public Page<ProdutoResponse> listarProdutos(Pageable pageable) {
-        Page<Produto> produtos = repository.findAll(pageable);
-
-        return produtos.map(produto -> new ProdutoResponse(
-                        produto.getId(),
-                        produto.getSku(),
-                        produto.getNome(),
-                        produto.getCategoria(),
-                        produto.getPreco(),
-                        produto.isAtivo(),
-                        produto.getCriadoEm()
-                ));
+        return repository.findAll(pageable).map(ProdutoResponse::fromEntity);
     }
 
     public ProdutoResponse buscarProdutoPorId(long id) {
         Produto produto = repository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Produto não encontrado!"));
 
-        return new ProdutoResponse(
-                produto.getId(),
-                produto.getSku(),
-                produto.getNome(),
-                produto.getCategoria(),
-                produto.getPreco(),
-                produto.isAtivo(),
-                produto.getCriadoEm()
-        );
+        return ProdutoResponse.fromEntity(produto);
     }
 
     public ProdutoResponse salvarProduto(ProdutoRequest dto) {

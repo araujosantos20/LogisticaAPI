@@ -19,44 +19,21 @@ public class ClienteService {
     }
 
     public Page<ClienteResponse> listarClientes(Pageable pageable) {
-        Page<Cliente> clientes = repository.findAll(pageable);
-
-        return clientes.map(cliente -> new ClienteResponse(
-                cliente.getId(),
-                cliente.getNome(),
-                cliente.getDocumento(),
-                cliente.getEmail(),
-                cliente.getEndereco(),
-                cliente.isAtivo()
-        ));
+        return repository.findAll(pageable).map(ClienteResponse::fromEntity);
     }
 
     public ClienteResponse buscarPorId(long id) {
-        Cliente cliente = repository.findById(id)
+        Cliente clienteEncontrado = repository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado!"));
 
-        return new ClienteResponse(
-                cliente.getId(),
-                cliente.getNome(),
-                cliente.getDocumento(),
-                cliente.getEmail(),
-                cliente.getEndereco(),
-                cliente.isAtivo()
-        );
+        return ClienteResponse.fromEntity(clienteEncontrado);
     }
 
     public ClienteResponse buscarPorNome(String nome) {
         Cliente clienteEncontrado = repository.findByNome(nome)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado!"));
 
-        return new ClienteResponse(
-                clienteEncontrado.getId(),
-                clienteEncontrado.getNome(),
-                clienteEncontrado.getDocumento(),
-                clienteEncontrado.getEmail(),
-                clienteEncontrado.getEndereco(),
-                clienteEncontrado.isAtivo()
-        );
+        return ClienteResponse.fromEntity(clienteEncontrado);
     }
 
     public ClienteResponse salvarCliente(ClienteRequest dto) {
