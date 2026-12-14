@@ -3,9 +3,11 @@ package br.com.logistica.logisticaapi.exception;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -48,6 +50,25 @@ public class GlobalExceptionHandler {
                 .forEach(erro -> erros.put(erro.getField(), erro.getDefaultMessage()));
         problema.setProperty("campos", erros);
 
+        return problema;
+    }
+
+    // Status HTTP 400 - JSON malformado ou com tipo de dado errado
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail tratarJsonInvalido(HttpMessageNotReadableException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "O corpo da requisição é inválido. Verifique as aspas, as vírgulas e se os números decimais usam ponto (ex.: 10.50).");
+        problema.setTitle("JSON inválido");
+        return problema;
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail tratarTipoInvalido(MethodArgumentTypeMismatchException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "O valor informado para '" + ex.getName() + "' é inválido.");
+        problema.setTitle("Parâmetro inválido");
         return problema;
     }
 }

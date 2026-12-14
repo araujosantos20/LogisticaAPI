@@ -17,9 +17,13 @@ O projeto está sendo construído em fases, e cada fase fica registrada no hist�
 ## ✅ Funcionalidades (já implementadas)
 
 - **CRUD de produtos**, com SKU único e preço com precisão monetária
-- **CRUD de armazéns**
+- **CRUD de armazéns**, com nome único
 - **CRUD de clientes**, com documento único
+- **Busca de armazéns e clientes por nome**
 - **Desativação em vez de exclusão:** produtos, armazéns e clientes são marcados como inativos, preservando o histórico
+- **Reativação** de registros desativados
+- **Listagem somente de ativos por padrão**, com opção de incluir os inativos
+- **Verificação de duplicidade** (SKU, nome do armazém e documento), com resposta `409`
 - **Validação de dados** de entrada, com respostas de erro claras
 - **Tratamento global de erros**, com respostas padronizadas (400, 404 e 409)
 - **Paginação** nas listagens
@@ -66,6 +70,12 @@ mvnw.cmd spring-boot:run
 
 Ao iniciar, o Flyway cria as tabelas automaticamente. A API fica disponível em `http://localhost:8080`.
 
+Para parar o banco de dados:
+
+```bash
+docker compose down
+```
+
 ### Configuração
 
 A conexão com o banco é lida de variáveis de ambiente, com valores padrão para o desenvolvimento local (definidos em `application.yaml` e `docker-compose.yaml`):
@@ -83,9 +93,7 @@ Com a aplicação rodando, acesse o Swagger UI para testar os endpoints:
 
 👉 **http://localhost:8080/swagger-ui.html**
 
-<!-- Adicione aqui um print do Swagger, por exemplo:
-![Swagger UI](docs/swagger.png)
--->
+![Swagger UI - visão geral dos endpoints](docs/swagger.png)
 
 ### Endpoints
 
@@ -98,6 +106,7 @@ Com a aplicação rodando, acesse o Swagger UI para testar os endpoints:
 | `GET` | `/produtos/{id}` | Busca um produto pelo id |
 | `PUT` | `/produtos/{id}` | Atualiza um produto |
 | `DELETE` | `/produtos/{id}` | Desativa um produto |
+| `PATCH` | `/produtos/{id}/reativar` | Reativa um produto |
 
 #### Armazéns — `/armazens`
 
@@ -109,6 +118,7 @@ Com a aplicação rodando, acesse o Swagger UI para testar os endpoints:
 | `GET` | `/armazens/nome/{nome}` | Busca um armazém pelo nome |
 | `PUT` | `/armazens/{id}` | Atualiza um armazém |
 | `DELETE` | `/armazens/{id}` | Desativa um armazém |
+| `PATCH` | `/armazens/{id}/reativar` | Reativa um armazém |
 
 #### Clientes — `/clientes`
 
@@ -120,14 +130,49 @@ Com a aplicação rodando, acesse o Swagger UI para testar os endpoints:
 | `GET` | `/clientes/nome/{nome}` | Busca um cliente pelo nome |
 | `PUT` | `/clientes/{id}` | Atualiza um cliente |
 | `DELETE` | `/clientes/{id}` | Desativa um cliente |
+| `PATCH` | `/clientes/{id}/reativar` | Reativa um cliente |
 
-### Paginação
+### Exemplo: cadastrar um produto
 
-As listagens aceitam os parâmetros `page`, `size` e `sort`. Exemplo:
+**Requisição:** `POST /produtos`
+
+```json
+{
+  "sku": "SKU-001",
+  "nome": "Caixa de papelão",
+  "categoria": "Embalagens",
+  "preco": 10.50
+}
+```
+
+**Resposta:** `201 Created`
+
+```json
+{
+  "id": 1,
+  "sku": "SKU-001",
+  "nome": "Caixa de papelão",
+  "categoria": "Embalagens",
+  "preco": 10.50,
+  "ativo": true,
+  "criadoEm": "2026-12-14T02:14:29.887103"
+}
+```
+
+![Swagger UI - requisição POST](docs/swagger-post.png)
+![Swagger UI - resposta do POST](docs/swagger-post-response.png)
+
+### Listagem e paginação
+
+As listagens aceitam `page`, `size` e `sort`. Por padrão, retornam **apenas registros ativos**. Para incluir os desativados, use `incluirInativos=true`:
 
 ```
 GET /produtos?page=0&size=10&sort=nome,asc
+GET /produtos?incluirInativos=true
 ```
+
+![Swagger UI - requisição GET](docs/swagger-get.png)
+![Swagger UI - resposta do GET](docs/swagger-get-response.png)
 
 ### Respostas de erro
 
@@ -135,9 +180,9 @@ Os erros seguem o formato `ProblemDetail` do Spring:
 
 | Status | Quando acontece |
 |---|---|
-| `400 Bad Request` | Dados inválidos (campo vazio, formato incorreto) |
+| `400 Bad Request` | Dados inválidos (campo vazio, valor fora do permitido) ou corpo da requisição malformado |
 | `404 Not Found` | Recurso não encontrado |
-| `409 Conflict` | Dado único repetido (ex.: SKU ou documento já cadastrado) |
+| `409 Conflict` | Dado único repetido (ex.: SKU, nome do armazém ou documento já cadastrado) |
 
 Exemplo (`409`):
 
@@ -146,6 +191,16 @@ Exemplo (`409`):
   "title": "Conflito de dados",
   "status": 409,
   "detail": "Já existe um produto com este SKU!"
+}
+```
+
+Exemplo (`400`, JSON malformado):
+
+```json
+{
+  "title": "JSON inválido",
+  "status": 400,
+  "detail": "O corpo da requisição é inválido. Verifique as aspas, as vírgulas e se os números decimais usam ponto (ex.: 10.50)."
 }
 ```
 
@@ -189,6 +244,20 @@ As relações entre as tabelas (estoque, pedidos e entregas) serão adicionadas 
 - **Tratamento global de erros:** um único `@RestControllerAdvice` converte as exceções do sistema em respostas HTTP padronizadas, mantendo os controllers simples.
 - **Camadas separadas:** `controller` (HTTP), `service` (regras de negócio) e `repository` (banco), para facilitar manutenção e testes.
 - **Configuração por variáveis de ambiente:** credenciais não ficam fixas no código.
+
+## 🎓 Aprendizados
+
+- **Flyway:** automação e versionamento do banco de dados por meio de scripts de migração.
+- **Spring Data JPA:** acesso simplificado ao banco, com consultas criadas a partir do nome dos métodos (como `findByAtivoTrue` e `existsBySkuAndIdNot`).
+- **Validação de duplicidade:** tratamento do erro `409 Conflict` para dados repetidos, inclusive na atualização de um registro (ignorando o próprio registro).
+- **Desativação lógica:** como desativar e reativar um registro usando os métodos HTTP corretos (`DELETE` e `PATCH`).
+- **Tratamento de erros:** padronização das respostas de erro (400, 404 e 409) em um único ponto da aplicação.
+
+## 🧰 Problemas comuns
+
+- **`failed to connect to the docker API`:** o Docker Desktop não está aberto. Inicie-o e aguarde a mensagem "Engine running".
+- **Porta 5432 em uso:** já existe um PostgreSQL rodando na máquina. Pare-o ou mude a porta no `docker-compose.yaml`.
+- **Erro 500 no Swagger ao listar:** o Swagger envia `sort=string` por padrão. Apague o valor do campo `sort` ou use `nome,asc`.
 
 ## 📁 Estrutura do projeto
 
