@@ -50,4 +50,9 @@ public class ClienteController {
         service.deletarCliente(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/reativar")
+    public ResponseEntity<ClienteResponse> reativarCliente(@PathVariable long id) {
+        return ResponseEntity.ok(service.reativarCliente(id));
+    }
 }

@@ -3,6 +3,7 @@ package br.com.logistica.logisticaapi.service;
 import br.com.logistica.logisticaapi.domain.Armazem;
 import br.com.logistica.logisticaapi.dto.ArmazemRequest;
 import br.com.logistica.logisticaapi.dto.ArmazemResponse;
+import br.com.logistica.logisticaapi.dto.ProdutoResponse;
 import br.com.logistica.logisticaapi.exception.ConflitoException;
 import br.com.logistica.logisticaapi.exception.RecursoNaoEncontradoException;
 import br.com.logistica.logisticaapi.repository.ArmazemRepository;
@@ -70,5 +71,13 @@ public class ArmazemService {
         armazemEncontrado.setAtivo(false);
 
         repository.save(armazemEncontrado);
+    }
+
+    public ArmazemResponse reativarArmazem(long id) {
+        Armazem armazemEncontrado = repository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Armazém não encontrado!"));
+
+        armazemEncontrado.setAtivo(true);
+        return ArmazemResponse.fromEntity(repository.save(armazemEncontrado));
     }
 }

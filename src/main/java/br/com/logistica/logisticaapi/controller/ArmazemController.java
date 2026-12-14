@@ -50,4 +50,9 @@ public class ArmazemController {
         service.deletarArmazem(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/reativar")
+    public ResponseEntity<ArmazemResponse> reativarArmazem(@PathVariable long id) {
+        return ResponseEntity.ok(service.reativarArmazem(id));
+    }
 }

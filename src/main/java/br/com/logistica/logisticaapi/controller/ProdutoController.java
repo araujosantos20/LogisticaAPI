@@ -45,4 +45,9 @@ public class ProdutoController {
         service.deletarProduto(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/reativar")
+    public ResponseEntity<ProdutoResponse> reativarProduto(@PathVariable long id) {
+        return ResponseEntity.ok(service.reativarProduto(id));
+    }
 }

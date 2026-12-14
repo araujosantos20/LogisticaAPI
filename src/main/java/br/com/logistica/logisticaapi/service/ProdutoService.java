@@ -65,4 +65,12 @@ public class ProdutoService {
         produtoEncontrado.setAtivo(false);
         repository.save(produtoEncontrado);
     }
+
+    public ProdutoResponse reativarProduto(long id) {
+        Produto produtoEncontrado = repository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Produto não encontrado!"));
+
+        produtoEncontrado.setAtivo(true);
+        return ProdutoResponse.fromEntity(repository.save(produtoEncontrado));
+    }
 }

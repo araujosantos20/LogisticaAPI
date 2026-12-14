@@ -3,6 +3,7 @@ package br.com.logistica.logisticaapi.service;
 import br.com.logistica.logisticaapi.domain.Cliente;
 import br.com.logistica.logisticaapi.dto.ClienteRequest;
 import br.com.logistica.logisticaapi.dto.ClienteResponse;
+import br.com.logistica.logisticaapi.dto.ProdutoResponse;
 import br.com.logistica.logisticaapi.exception.ConflitoException;
 import br.com.logistica.logisticaapi.exception.RecursoNaoEncontradoException;
 import br.com.logistica.logisticaapi.repository.ClienteRepository;
@@ -72,5 +73,13 @@ public class ClienteService {
         clienteEncontrado.setAtivo(false);
 
         repository.save(clienteEncontrado);
+    }
+
+    public ClienteResponse reativarCliente(long id) {
+        Cliente clienteEncontrado = repository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado!"));
+
+        clienteEncontrado.setAtivo(true);
+        return ClienteResponse.fromEntity(repository.save(clienteEncontrado));
     }
 }
