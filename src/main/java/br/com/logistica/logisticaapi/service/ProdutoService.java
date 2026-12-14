@@ -52,7 +52,7 @@ public class ProdutoService {
         produtoEncontrado.setPreco(produto.preco());
 
         if(repository.existsBySkuAndIdNot(produtoEncontrado.getSku(), produtoEncontrado.getId())) {
-            throw new ConflitoException("Já existe um produto com este ID e SKU!");
+            throw new ConflitoException("Já existe um produto com este SKU!");
         }
 
         return ProdutoResponse.fromEntity(repository.save(produtoEncontrado));

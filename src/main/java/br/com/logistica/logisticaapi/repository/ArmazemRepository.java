@@ -12,4 +12,5 @@ public interface ArmazemRepository extends JpaRepository<Armazem, Long> {
     Optional<Armazem> findByNome(String nome);
     boolean existsByNome(String nome);
     Page<Armazem> findByAtivoTrue(Pageable pageable);
+    boolean existsByNomeAndIdNot(String nome, long id);
 }

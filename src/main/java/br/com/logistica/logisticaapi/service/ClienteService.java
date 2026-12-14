@@ -42,7 +42,7 @@ public class ClienteService {
     }
 
     public ClienteResponse salvarCliente(ClienteRequest dto) {
-        if(!repository.existsByDocumento(dto.nome())) {
+        if(repository.existsByDocumento(dto.documento())) {
             throw new ConflitoException("Já existe um cliente com este documento!");
         }
 
@@ -58,7 +58,7 @@ public class ClienteService {
         clienteEncontrado.setEmail(dto.email());
         clienteEncontrado.setEndereco(dto.endereco());
 
-        if(!repository.existsByDocumento(clienteEncontrado.getDocumento())) {
+        if(repository.existsByDocumentoAndIdNot(clienteEncontrado.getDocumento(), clienteEncontrado.getId())) {
             throw new ConflitoException("Já existe um cliente com este documento!");
         }
 

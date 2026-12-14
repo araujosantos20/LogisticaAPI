@@ -12,4 +12,5 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
     Optional<Cliente> findByNome(String nome);
     Page<Cliente> findByAtivoTrue(Pageable pageable);
     boolean existsByDocumento(String documento);
+    boolean existsByDocumentoAndIdNot(String documento, long id);
 }

@@ -42,7 +42,7 @@ public class ArmazemService {
     }
 
     public ArmazemResponse salvarArmazem(ArmazemRequest dto) {
-        if(!repository.existsByNome(dto.nome())) {
+        if(repository.existsByNome(dto.nome())) {
             throw new ConflitoException("Já existe um armazém com este nome!");
         }
 
@@ -56,7 +56,7 @@ public class ArmazemService {
         armazemEncontrado.setNome(dto.nome());
         armazemEncontrado.setLocalizacao(dto.localizacao());
 
-        if(!repository.existsByNome(armazemEncontrado.getNome())) {
+        if(!repository.existsByNomeAndIdNot(armazemEncontrado.getNome(), armazemEncontrado.getId())) {
             throw new ConflitoException("Já existe um armazém com este nome!");
         }
 
