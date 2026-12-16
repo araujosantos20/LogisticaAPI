@@ -78,4 +78,11 @@ public class GlobalExceptionHandler {
         problema.setTitle("Estoque insuficiente");
         return problema;
     }
+
+    @ExceptionHandler(RegraDeNegocioException.class)
+    public ProblemDetail tratarRegraDeNegocio(RegraDeNegocioException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problema.setTitle("Regra de Negócio violada");
+        return problema;
+    }
 }

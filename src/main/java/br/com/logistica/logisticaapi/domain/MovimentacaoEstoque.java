@@ -23,7 +23,7 @@ public class MovimentacaoEstoque {
     private int quantidadeAnterior;
     private int quantidadePosterior;
     private String motivo;
-    private LocalDateTime criandoEm = LocalDateTime.now();
+    private LocalDateTime criadoEm = LocalDateTime.now();
 
     public MovimentacaoEstoque() {
     }
@@ -36,7 +36,7 @@ public class MovimentacaoEstoque {
         this.quantidadeAnterior = quantidadeAnterior;
         this.quantidadePosterior = quantidadePosterior;
         this.motivo = motivo;
-        this.criandoEm = criandoEm;
+        this.criadoEm = criandoEm;
     }
 
     public long getId() {
@@ -95,11 +95,11 @@ public class MovimentacaoEstoque {
         this.motivo = motivo;
     }
 
-    public LocalDateTime getCriandoEm() {
-        return criandoEm;
+    public LocalDateTime getCriadoEm() {
+        return criadoEm;
     }
 
-    public void setCriandoEm(LocalDateTime criandoEm) {
-        this.criandoEm = criandoEm;
+    public void setCriandoEm(LocalDateTime criadoEm) {
+        this.criadoEm = criadoEm;
     }
 }

@@ -57,7 +57,7 @@ public class ArmazemService {
         armazemEncontrado.setNome(dto.nome());
         armazemEncontrado.setLocalizacao(dto.localizacao());
 
-        if(!repository.existsByNomeAndIdNot(armazemEncontrado.getNome(), armazemEncontrado.getId())) {
+        if(repository.existsByNomeAndIdNot(armazemEncontrado.getNome(), armazemEncontrado.getId())) {
             throw new ConflitoException("Já existe um armazém com este nome!");
         }
 

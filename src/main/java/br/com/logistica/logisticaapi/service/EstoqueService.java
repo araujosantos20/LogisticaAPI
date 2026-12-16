@@ -1,19 +1,20 @@
 package br.com.logistica.logisticaapi.service;
 
-import br.com.logistica.logisticaapi.domain.Armazem;
-import br.com.logistica.logisticaapi.domain.Estoque;
-import br.com.logistica.logisticaapi.domain.MovimentacaoEstoque;
-import br.com.logistica.logisticaapi.domain.Produto;
+import br.com.logistica.logisticaapi.domain.*;
 import br.com.logistica.logisticaapi.dto.MovimentacaoRequest;
 import br.com.logistica.logisticaapi.dto.MovimentacaoResponse;
+import br.com.logistica.logisticaapi.exception.ConflitoException;
 import br.com.logistica.logisticaapi.exception.EstoqueInsuficienteException;
 import br.com.logistica.logisticaapi.exception.RecursoNaoEncontradoException;
+import br.com.logistica.logisticaapi.exception.RegraDeNegocioException;
 import br.com.logistica.logisticaapi.repository.ArmazemRepository;
 import br.com.logistica.logisticaapi.repository.EstoqueRepository;
 import br.com.logistica.logisticaapi.repository.MovimentacaoEstoqueRepository;
 import br.com.logistica.logisticaapi.repository.ProdutoRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+@Service
 public class EstoqueService {
 
     private final ProdutoRepository produtoRepository;
@@ -35,6 +36,17 @@ public class EstoqueService {
         Armazem armazem = armazemRepository.findById(dto.armazemId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Armazém não encontrado!"));
 
+        if (!produto.isAtivo()) throw new ConflitoException("Produto inativo!");
+        if (!armazem.isAtivo()) throw new ConflitoException("Armazém inativo!");
+
+        if(dto.tipo() != TipoMovimentacao.AJUSTE && dto.quantidade() < 0) {
+            throw new RegraDeNegocioException("O valor digitado precisa ser maior que 0!");
+        }
+
+        if(dto.tipo() == TipoMovimentacao.AJUSTE && (dto.motivo() == null || dto.motivo().isBlank())) {
+            throw new RegraDeNegocioException("O motivo é obrigatório no ajuste!");
+        }
+
         Estoque estoque = estoqueRepository.findByProdutoIdAndArmazemId(dto.produtoId(), dto.armazemId())
                 .orElseGet(() -> {
                     Estoque novo = new Estoque();
@@ -44,29 +56,29 @@ public class EstoqueService {
                     return novo;
                 });
 
-        MovimentacaoEstoque movimentacao = new MovimentacaoEstoque();
-        int quantidadeAnterior = movimentacao.getQuantidade();
+        int quantidadeAnterior = estoque.getQuantidade();
 
-        switch(dto.tipo()) {
-            case ENTRADA:
-                movimentacao.setQuantidade(quantidadeAnterior + dto.quantidade());
-                movimentacao.setQuantidadeAnterior(quantidadeAnterior);
-                movimentacao.setQuantidadePosterior(quantidadeAnterior + dto.quantidade());
-                break;
-            case SAIDA:
-                if(dto.quantidade() > movimentacao.getQuantidade()) {
-                    throw new EstoqueInsuficienteException("Saldo insuficiente em estoque!");
+        int quantidadePosterior = switch (dto.tipo()) {
+            case ENTRADA -> quantidadeAnterior + dto.quantidade();
+            case SAIDA -> {
+                if(dto.quantidade() > quantidadeAnterior) {
+                    throw new EstoqueInsuficienteException("Saldo insuficiente, verificar estoque!");
                 }
-                movimentacao.setQuantidade(quantidadeAnterior - dto.quantidade());
-                movimentacao.setQuantidadeAnterior(quantidadeAnterior);
-                movimentacao.setQuantidadePosterior(quantidadeAnterior - dto.quantidade());
-                break;
-            case AJUSTE:
-                movimentacao.setQuantidade(dto.quantidade());
-                movimentacao.setQuantidadeAnterior(quantidadeAnterior);
-                movimentacao.setQuantidadePosterior(dto.quantidade());
-                break;
-        }
+                yield quantidadeAnterior - dto.quantidade();
+            }
+            case AJUSTE -> dto.quantidade();
+        };
+
+        estoque.setQuantidade(quantidadePosterior);
+        estoque = estoqueRepository.save(estoque);
+
+        MovimentacaoEstoque movimentacao = new MovimentacaoEstoque();
+        movimentacao.setEstoque(estoque);
+        movimentacao.setTipo(dto.tipo());
+        movimentacao.setQuantidade(dto.quantidade());
+        movimentacao.setQuantidadeAnterior(quantidadeAnterior);
+        movimentacao.setQuantidadePosterior(quantidadePosterior);
+        movimentacao.setMotivo(dto.motivo());
 
         return MovimentacaoResponse.fromEntity(movimentacaoRepository.save(movimentacao));
     }

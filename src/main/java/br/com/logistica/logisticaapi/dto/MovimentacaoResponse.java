@@ -28,7 +28,7 @@ public record MovimentacaoResponse(
                 movimentacao.getQuantidadeAnterior(),
                 movimentacao.getQuantidadePosterior(),
                 movimentacao.getMotivo(),
-                movimentacao.getCriandoEm()
+                movimentacao.getCriadoEm()
         );
     }
 }
