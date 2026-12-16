@@ -8,7 +8,8 @@ import java.time.LocalDateTime;
 
 public record MovimentacaoResponse(
         long id,
-        Estoque estoque,
+        long produtoId,
+        long armazemId,
         TipoMovimentacao tipo,
         int quantidade,
         int quantidadeAnterior,
@@ -20,7 +21,8 @@ public record MovimentacaoResponse(
     public static MovimentacaoResponse fromEntity(MovimentacaoEstoque movimentacao) {
         return new MovimentacaoResponse(
                 movimentacao.getId(),
-                movimentacao.getEstoque(),
+                movimentacao.getEstoque().getProduto().getId(),
+                movimentacao.getEstoque().getArmazem().getId(),
                 movimentacao.getTipo(),
                 movimentacao.getQuantidade(),
                 movimentacao.getQuantidadeAnterior(),

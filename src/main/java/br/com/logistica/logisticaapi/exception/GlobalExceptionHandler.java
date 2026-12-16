@@ -71,4 +71,11 @@ public class GlobalExceptionHandler {
         problema.setTitle("Parâmetro inválido");
         return problema;
     }
+
+    @ExceptionHandler(EstoqueInsuficienteException.class)
+    public ProblemDetail tratarEstoqueInsuficiente(EstoqueInsuficienteException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problema.setTitle("Estoque insuficiente");
+        return problema;
+    }
 }
