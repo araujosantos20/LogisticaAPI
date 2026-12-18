@@ -1,6 +1,7 @@
 package br.com.logistica.logisticaapi.service;
 
 import br.com.logistica.logisticaapi.domain.*;
+import br.com.logistica.logisticaapi.dto.EstoqueResponse;
 import br.com.logistica.logisticaapi.dto.MovimentacaoRequest;
 import br.com.logistica.logisticaapi.dto.MovimentacaoResponse;
 import br.com.logistica.logisticaapi.exception.ConflitoException;
@@ -11,6 +12,8 @@ import br.com.logistica.logisticaapi.repository.ArmazemRepository;
 import br.com.logistica.logisticaapi.repository.EstoqueRepository;
 import br.com.logistica.logisticaapi.repository.MovimentacaoEstoqueRepository;
 import br.com.logistica.logisticaapi.repository.ProdutoRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,5 +84,31 @@ public class EstoqueService {
         movimentacao.setMotivo(dto.motivo());
 
         return MovimentacaoResponse.fromEntity(movimentacaoRepository.save(movimentacao));
+    }
+
+    public Page<MovimentacaoResponse> listarRegistros(Pageable pageable) {
+        Page<MovimentacaoEstoque> registros = movimentacaoRepository.findAll(pageable);
+
+        return registros.map(MovimentacaoResponse::fromEntity);
+    }
+
+    public Page<EstoqueResponse> listarSaldos(Pageable pageable) {
+        Page<Estoque> saldos = estoqueRepository.findAll(pageable);
+
+        return saldos.map(EstoqueResponse::fromEntity);
+    }
+
+    public Page<EstoqueResponse> listarAbaixoMinimo(Pageable pageable) {
+        Page<Estoque> estoques = estoqueRepository.estoqueAbaixoMinimo(pageable);
+
+        return estoques.map(EstoqueResponse::fromEntity);
+    }
+
+    public Estoque definirQuantidadeMinima(long produtoId, long armazemId, int quantidade) {
+        Estoque estoqueEncontrado = estoqueRepository.findByProdutoIdAndArmazemId(produtoId, armazemId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Estoque não encontrado!"));
+
+        estoqueEncontrado.setQuantidade(quantidade);
+        return estoqueRepository.save(estoqueEncontrado);
     }
 }
