@@ -1,10 +1,9 @@
 package br.com.logistica.logisticaapi.controller;
 
-import br.com.logistica.logisticaapi.domain.Estoque;
+import br.com.logistica.logisticaapi.dto.EstoqueMinimoRequest;
 import br.com.logistica.logisticaapi.dto.EstoqueResponse;
 import br.com.logistica.logisticaapi.dto.MovimentacaoRequest;
 import br.com.logistica.logisticaapi.dto.MovimentacaoResponse;
-import br.com.logistica.logisticaapi.repository.EstoqueRepository;
 import br.com.logistica.logisticaapi.service.EstoqueService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -14,7 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/estoque")
+@RequestMapping("/estoques")
 public class EstoqueController {
 
     private final EstoqueService service;
@@ -23,7 +22,7 @@ public class EstoqueController {
         this.service = service;
     }
 
-    @PostMapping
+    @PostMapping("/movimentacoes")
     public ResponseEntity<MovimentacaoResponse> registrar(@Valid @RequestBody MovimentacaoRequest dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.registrar(dto));
     }
@@ -44,7 +43,7 @@ public class EstoqueController {
     }
 
     @PatchMapping("/{id}/minimo")
-    public ResponseEntity<Estoque> definirQuantidadeMinima(@PathVariable long produtoId, @PathVariable long armazemId, @Valid @RequestBody int quantidade) {
-        return ResponseEntity.ok(service.definirQuantidadeMinima(produtoId, armazemId, quantidade));
+    public ResponseEntity<EstoqueResponse> definirQuantidadeMinima(@PathVariable long id, @Valid @RequestBody EstoqueMinimoRequest dto) {
+        return ResponseEntity.ok(service.definirQuantidadeMinima(id, dto));
     }
 }

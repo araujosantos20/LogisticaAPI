@@ -11,6 +11,6 @@ import java.util.Optional;
 public interface EstoqueRepository extends JpaRepository<Estoque, Long> {
     Optional<Estoque> findByProdutoIdAndArmazemId(long produtoId, long armazemId);
 
-    @Query("Select e from Estoque e where e.quantidade < e.quantidadeMinima")
+    @Query("Select e from Estoque e where e.quantidade <= e.quantidadeMinima")
     Page<Estoque> estoqueAbaixoMinimo(Pageable pageable);
 }

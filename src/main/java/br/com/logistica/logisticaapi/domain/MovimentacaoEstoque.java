@@ -99,7 +99,7 @@ public class MovimentacaoEstoque {
         return criadoEm;
     }
 
-    public void setCriandoEm(LocalDateTime criadoEm) {
+    public void setCriadoEm(LocalDateTime criadoEm) {
         this.criadoEm = criadoEm;
     }
 }

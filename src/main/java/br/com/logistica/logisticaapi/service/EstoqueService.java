@@ -1,6 +1,7 @@
 package br.com.logistica.logisticaapi.service;
 
 import br.com.logistica.logisticaapi.domain.*;
+import br.com.logistica.logisticaapi.dto.EstoqueMinimoRequest;
 import br.com.logistica.logisticaapi.dto.EstoqueResponse;
 import br.com.logistica.logisticaapi.dto.MovimentacaoRequest;
 import br.com.logistica.logisticaapi.dto.MovimentacaoResponse;
@@ -104,11 +105,11 @@ public class EstoqueService {
         return estoques.map(EstoqueResponse::fromEntity);
     }
 
-    public Estoque definirQuantidadeMinima(long produtoId, long armazemId, int quantidade) {
-        Estoque estoqueEncontrado = estoqueRepository.findByProdutoIdAndArmazemId(produtoId, armazemId)
+    public EstoqueResponse definirQuantidadeMinima(long id, EstoqueMinimoRequest dto) {
+        Estoque estoqueEncontrado = estoqueRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Estoque não encontrado!"));
 
-        estoqueEncontrado.setQuantidade(quantidade);
-        return estoqueRepository.save(estoqueEncontrado);
+        estoqueEncontrado.setQuantidade(dto.quantidadeMinima());
+        return EstoqueResponse.fromEntity(estoqueRepository.save(estoqueEncontrado));
     }
 }
