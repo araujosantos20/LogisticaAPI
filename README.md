@@ -207,9 +207,8 @@ Com a aplicação rodando, acesse o Swagger UI para testar os endpoints:
 }
 ```
 
-<!-- Adicione um print do Swagger com as movimentações, por exemplo:
-![Swagger UI - movimentações de estoque](docs/swagger-movimentacoes.png)
--->
+![Swagger UI - saída recusada por saldo insuficiente (409)](docs/swagger-movimentacao-409.png)
+![Swagger UI - entrada registrada com saldo anterior e posterior (201)](docs/swagger-movimentacao-201.png)
 
 #### Regras de negócio do estoque
 
