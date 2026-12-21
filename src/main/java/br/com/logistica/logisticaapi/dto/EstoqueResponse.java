@@ -24,7 +24,7 @@ public record EstoqueResponse(
                 estoque.getArmazem().getNome(),
                 estoque.getQuantidade(),
                 estoque.getQuantidadeMinima(),
-                estoque.getQuantidade() < estoque.getQuantidadeMinima()
+                estoque.getQuantidade() <= estoque.getQuantidadeMinima()
         );
     }
 }

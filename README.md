@@ -1,140 +1,299 @@
-# 🚚 Logística API
+# Logística API
 
-API REST para gestão logística, desenvolvida em **Java com Spring Boot**. O sistema controla o cadastro de produtos, armazéns e clientes e é a base para o controle de estoque, pedidos e entregas.
+API REST para gerenciamento de operações logísticas, desenvolvida com **Java 21 e Spring Boot**. O projeto reúne o cadastro de produtos, armazéns e clientes com funcionalidades de controle de estoque por armazém e registro do histórico de movimentações.
 
 ![Java](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-brightgreen)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.0-brightgreen)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
 ![Status](https://img.shields.io/badge/status-em_desenvolvimento-yellow)
 
-## 💡 Sobre o projeto
+## Sobre o projeto
 
-Trabalho com rotinas de logística e vi de perto como planilhas e controles manuais geram retrabalho e erros. Este projeto nasceu para aplicar esse conhecimento em um sistema de verdade: uma API que centraliza os dados da operação e aplica as regras de negócio no código, em vez de depender de conferências manuais.
+Trabalho com rotinas de logística e pude observar como controles manuais e planilhas podem gerar retrabalho, inconsistências e dificuldade de acompanhar as operações. A partir dessa experiência, comecei a desenvolver esta API para aplicar conceitos de desenvolvimento backend em um cenário próximo de um sistema real.
 
-O projeto está sendo construído em fases, e cada fase fica registrada no histórico de commits do repositório.
+A aplicação está sendo construída em etapas, com foco na organização das responsabilidades, persistência de dados, regras de negócio e evolução gradual das funcionalidades.
 
-## ✅ Funcionalidades (já implementadas)
+Atualmente, além dos cadastros básicos, o sistema permite controlar o saldo de produtos em diferentes armazéns e registrar operações de entrada, saída e ajuste, mantendo o histórico das alterações.
 
-- **CRUD de produtos**, com SKU único e preço com precisão monetária
-- **CRUD de armazéns**, com nome único
-- **CRUD de clientes**, com documento único
-- **Busca de armazéns e clientes por nome**
-- **Desativação em vez de exclusão:** produtos, armazéns e clientes são marcados como inativos, preservando o histórico
-- **Reativação** de registros desativados
-- **Listagem somente de ativos por padrão**, com opção de incluir os inativos
-- **Verificação de duplicidade** (SKU, nome do armazém e documento), com resposta `409`
-- **Validação de dados** de entrada, com respostas de erro claras
-- **Tratamento global de erros**, com respostas padronizadas (400, 404 e 409)
-- **Paginação** nas listagens
-- **Banco versionado** com migrations (Flyway)
-- **Documentação interativa** da API com Swagger
+## Funcionalidades implementadas
 
-## 🛠️ Tecnologias
+### Cadastros e gerenciamento
+
+- Cadastro, consulta, atualização e desativação de produtos.
+- Cadastro, consulta, atualização e desativação de armazéns.
+- Cadastro, consulta, atualização e desativação de clientes.
+- Busca de armazéns e clientes por nome.
+- Validação de unicidade de SKU, nome do armazém e documento do cliente.
+- Reativação de produtos, armazéns e clientes desativados.
+- Desativação lógica: os registros são marcados como inativos, em vez de removidos fisicamente.
+- Listagens paginadas, com opção de incluir registros inativos.
+
+### Controle de estoque
+
+- Controle de saldo por combinação de produto e armazém.
+- Criação do registro de estoque na primeira movimentação, quando ainda não existe saldo cadastrado para aquela combinação.
+- Registro de movimentações dos tipos `ENTRADA`, `SAIDA` e `AJUSTE`.
+- Atualização automática do saldo após cada movimentação.
+- Armazenamento da quantidade anterior e posterior à operação.
+- Registro de motivo para movimentações do tipo `AJUSTE`.
+- Bloqueio de saída quando a quantidade solicitada supera o saldo disponível.
+- Bloqueio de movimentações para produtos ou armazéns inativos.
+- Consulta do histórico de movimentações.
+- Consulta dos saldos de estoque.
+- Consulta de estoques abaixo ou no limite da quantidade mínima.
+- Definição da quantidade mínima de cada registro de estoque.
+
+### Validação e tratamento de erros
+
+- Validação dos dados recebidos com Jakarta Validation.
+- Verificação de conflitos de dados únicos.
+- Tratamento global de exceções com `@RestControllerAdvice`.
+- Respostas padronizadas utilizando `ProblemDetail`.
+- Tratamento de recursos não encontrados, dados inválidos, JSON malformado, conflitos e regras de negócio.
+
+## Tecnologias
 
 | Área | Tecnologia |
 |---|---|
 | Linguagem | Java 21 |
-| Framework | Spring Boot 4.2 (Web MVC, Data JPA, Validation, Security) |
+| Framework | Spring Boot 4.2.0 |
+| API REST | Spring Web MVC |
+| Persistência | Spring Data JPA / Hibernate |
+| Validação | Jakarta Validation |
+| Segurança | Spring Security (rotas liberadas durante o desenvolvimento) |
 | Banco de dados | PostgreSQL 16 |
-| Migrations | Flyway |
-| Documentação | springdoc-openapi (Swagger UI) |
-| Build | Maven |
-| Infraestrutura | Docker e Docker Compose |
+| Versionamento do banco | Flyway |
+| Documentação da API | Springdoc OpenAPI / Swagger UI |
+| Build e dependências | Maven |
+| Ambiente do banco | Docker e Docker Compose |
 | Outros | Lombok |
 
-## ▶️ Como rodar
+## Arquitetura
+
+O projeto utiliza uma organização em camadas para separar as responsabilidades da aplicação:
+
+```text
+br.com.logistica.logisticaapi
+├── config
+│   └── SecurityConfig
+├── controller
+│   ├── ArmazemController
+│   ├── ClienteController
+│   ├── EstoqueController
+│   └── ProdutoController
+├── domain
+│   ├── Armazem
+│   ├── Cliente
+│   ├── Estoque
+│   ├── MovimentacaoEstoque
+│   ├── Produto
+│   └── TipoMovimentacao
+├── dto
+│   ├── ArmazemRequest / ArmazemResponse
+│   ├── ClienteRequest / ClienteResponse
+│   ├── EstoqueMinimoRequest / EstoqueResponse
+│   ├── MovimentacaoRequest / MovimentacaoResponse
+│   └── ProdutoRequest / ProdutoResponse
+├── exception
+│   ├── ConflitoException
+│   ├── EstoqueInsuficienteException
+│   ├── GlobalExceptionHandler
+│   ├── RecursoNaoEncontradoException
+│   └── RegraDeNegocioException
+├── repository
+│   ├── ArmazemRepository
+│   ├── ClienteRepository
+│   ├── EstoqueRepository
+│   ├── MovimentacaoEstoqueRepository
+│   └── ProdutoRepository
+└── service
+    ├── ArmazemService
+    ├── ClienteService
+    ├── EstoqueService
+    └── ProdutoService
+```
+
+**Responsabilidades das camadas:**
+
+- `controller`: recebe as requisições HTTP, valida os dados de entrada e define as respostas.
+- `service`: concentra as regras de negócio e coordena as operações.
+- `repository`: realiza o acesso e as consultas ao banco por meio do Spring Data JPA.
+- `domain`: representa as entidades persistidas e os tipos de domínio.
+- `dto`: define os objetos de entrada e saída da API.
+- `exception`: reúne exceções específicas e o tratamento global de erros.
+- `config`: concentra configurações da aplicação.
+
+## Como executar
 
 ### Pré-requisitos
 
-- [Java 21](https://adoptium.net/) ou superior
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- Git
+- Java 21.
+- Docker Desktop.
+- Git.
 
-### Passo a passo
+Não é necessário instalar o PostgreSQL diretamente na máquina: o banco é executado em um container Docker.
+
+### 1. Clone o repositório
 
 ```bash
-# 1. Clonar o repositório
 git clone https://github.com/araujosantos20/logisticaAPI.git
 cd logisticaAPI
+```
 
-# 2. Subir o banco de dados PostgreSQL
+### 2. Inicie o banco de dados
+
+```bash
 docker compose up -d
+```
 
-# 3. Rodar a aplicação (Linux/macOS)
-./mvnw spring-boot:run
+O Docker Compose cria o container `logistica-db`, utilizando a imagem PostgreSQL 16 e um volume persistente chamado `pgdata`.
 
-#    No Windows
+### 3. Execute a aplicação
+
+No Windows:
+
+```bash
 mvnw.cmd spring-boot:run
 ```
 
-Ao iniciar, o Flyway cria as tabelas automaticamente. A API fica disponível em `http://localhost:8080`.
+No Linux ou macOS:
 
-Para parar o banco de dados:
+```bash
+./mvnw spring-boot:run
+```
+
+A API ficará disponível em:
+
+```text
+http://localhost:8080
+```
+
+Na inicialização, o Flyway executa as migrations pendentes e o Hibernate valida o mapeamento das entidades em relação ao esquema do banco (`ddl-auto: validate`).
+
+### Configuração do banco
+
+A aplicação utiliza as seguintes variáveis de ambiente:
+
+| Variável | Valor padrão |
+|---|---|
+| `DB_USER` | `postgres` |
+| `DB_PASSWORD` | `postgres` |
+
+A URL de conexão configurada no projeto é `jdbc:postgresql://localhost:5432/logistica`.
+
+Os valores padrão são destinados ao ambiente local de desenvolvimento. Não utilize essas credenciais em ambientes de produção.
+
+### Encerrar o ambiente
+
+Para parar os containers:
 
 ```bash
 docker compose down
 ```
 
-### Configuração
+O volume `pgdata` é mantido. Para remover também os dados persistidos do banco, seria necessário utilizar `docker compose down -v`. Essa operação apaga os dados armazenados no volume.
 
-A conexão com o banco é lida de variáveis de ambiente, com valores padrão para o desenvolvimento local (definidos em `application.yaml` e `docker-compose.yaml`):
+## Documentação interativa
 
-| Variável | Padrão |
-|---|---|
-| `DB_USER` | `postgres` |
-| `DB_PASSWORD` | `postgres` |
+Com a aplicação em execução, a documentação Swagger UI pode ser acessada em:
 
-> ⚠️ Os valores padrão servem apenas para desenvolvimento local. Em qualquer ambiente real, defina senhas próprias por variáveis de ambiente.
+**http://localhost:8080/swagger-ui.html**
 
-## 📖 Documentação da API
-
-Com a aplicação rodando, acesse o Swagger UI para testar os endpoints:
-
-👉 **http://localhost:8080/swagger-ui.html**
+A interface permite visualizar os endpoints, consultar os parâmetros e testar as requisições.
 
 ![Swagger UI - visão geral dos endpoints](docs/swagger.png)
 
-### Endpoints
+## Endpoints
 
-#### Produtos — `/produtos`
+Todas as rotas abaixo utilizam o prefixo `http://localhost:8080`.
 
-| Método | Rota | Descrição |
+### Produtos — `/produtos`
+
+| Método | Endpoint | Descrição | Resposta de sucesso |
+|---|---|---|---|
+| `POST` | `/produtos` | Cadastra um produto | `201 Created` |
+| `GET` | `/produtos` | Lista produtos com paginação | `200 OK` |
+| `GET` | `/produtos/{id}` | Busca um produto pelo ID | `200 OK` |
+| `PUT` | `/produtos/{id}` | Atualiza os dados de um produto | `200 OK` |
+| `DELETE` | `/produtos/{id}` | Desativa um produto | `204 No Content` |
+| `PATCH` | `/produtos/{id}/reativar` | Reativa um produto | `200 OK` |
+
+O endpoint de listagem aceita o parâmetro `incluirInativos`, que por padrão é `false`.
+
+### Armazéns — `/armazens`
+
+| Método | Endpoint | Descrição | Resposta de sucesso |
+|---|---|---|---|
+| `POST` | `/armazens` | Cadastra um armazém | `201 Created` |
+| `GET` | `/armazens` | Lista armazéns com paginação | `200 OK` |
+| `GET` | `/armazens/{id}` | Busca um armazém pelo ID | `200 OK` |
+| `GET` | `/armazens/nome/{nome}` | Busca um armazém pelo nome | `200 OK` |
+| `PUT` | `/armazens/{id}` | Atualiza os dados de um armazém | `200 OK` |
+| `DELETE` | `/armazens/{id}` | Desativa um armazém | `204 No Content` |
+| `PATCH` | `/armazens/{id}/reativar` | Reativa um armazém | `200 OK` |
+
+O endpoint de listagem aceita o parâmetro `incluirInativos`, que por padrão é `false`.
+
+### Clientes — `/clientes`
+
+| Método | Endpoint | Descrição | Resposta de sucesso |
+|---|---|---|---|
+| `POST` | `/clientes` | Cadastra um cliente | `201 Created` |
+| `GET` | `/clientes` | Lista clientes com paginação | `200 OK` |
+| `GET` | `/clientes/{id}` | Busca um cliente pelo ID | `200 OK` |
+| `GET` | `/clientes/nome/{nome}` | Busca um cliente pelo nome | `200 OK` |
+| `PUT` | `/clientes/{id}` | Atualiza os dados de um cliente | `200 OK` |
+| `DELETE` | `/clientes/{id}` | Desativa um cliente | `204 No Content` |
+| `PATCH` | `/clientes/{id}/reativar` | Reativa um cliente | `200 OK` |
+
+O endpoint de listagem aceita o parâmetro `incluirInativos`, que por padrão é `false`.
+
+### Estoque e movimentações — `/estoques`
+
+| Método | Endpoint | Descrição | Resposta de sucesso |
+|---|---|---|---|
+| `GET` | `/estoques` | Lista os saldos de estoque com paginação | `200 OK` |
+| `GET` | `/estoques/abaixo-do-minimo` | Lista estoques cuja quantidade está abaixo ou igual ao mínimo configurado | `200 OK` |
+| `PATCH` | `/estoques/{id}/minimo` | Define a quantidade mínima de um registro de estoque | `200 OK` |
+| `POST` | `/estoques/movimentacoes` | Registra uma entrada, saída ou ajuste | `201 Created` |
+| `GET` | `/estoques/movimentacoes` | Lista o histórico de movimentações com paginação | `200 OK` |
+
+**Observação:** o `{id}` de `/estoques/{id}/minimo` corresponde ao ID do registro de estoque, e não ao ID do produto.
+
+### Parâmetros de paginação
+
+As listagens que retornam `Page` aceitam os parâmetros padrão do Spring Data:
+
+| Parâmetro | Descrição | Exemplo |
 |---|---|---|
-| `POST` | `/produtos` | Cadastra um produto |
-| `GET` | `/produtos` | Lista produtos (paginado) |
-| `GET` | `/produtos/{id}` | Busca um produto pelo id |
-| `PUT` | `/produtos/{id}` | Atualiza um produto |
-| `DELETE` | `/produtos/{id}` | Desativa um produto |
-| `PATCH` | `/produtos/{id}/reativar` | Reativa um produto |
+| `page` | Número da página, começando em zero | `page=0` |
+| `size` | Quantidade de registros por página | `size=10` |
+| `sort` | Campo e direção da ordenação | `sort=nome,asc` |
 
-#### Armazéns — `/armazens`
+Exemplos:
 
-| Método | Rota | Descrição |
-|---|---|---|
-| `POST` | `/armazens` | Cadastra um armazém |
-| `GET` | `/armazens` | Lista armazéns (paginado) |
-| `GET` | `/armazens/{id}` | Busca um armazém pelo id |
-| `GET` | `/armazens/nome/{nome}` | Busca um armazém pelo nome |
-| `PUT` | `/armazens/{id}` | Atualiza um armazém |
-| `DELETE` | `/armazens/{id}` | Desativa um armazém |
-| `PATCH` | `/armazens/{id}/reativar` | Reativa um armazém |
+```http
+GET /produtos?page=0&size=10&sort=nome,asc
+GET /armazens?page=0&size=5
+GET /estoques/movimentacoes?page=0&size=20&sort=criadoEm,desc
+```
 
-#### Clientes — `/clientes`
+Para produtos, armazéns e clientes, é possível incluir registros inativos:
 
-| Método | Rota | Descrição |
-|---|---|---|
-| `POST` | `/clientes` | Cadastra um cliente |
-| `GET` | `/clientes` | Lista clientes (paginado) |
-| `GET` | `/clientes/{id}` | Busca um cliente pelo id |
-| `GET` | `/clientes/nome/{nome}` | Busca um cliente pelo nome |
-| `PUT` | `/clientes/{id}` | Atualiza um cliente |
-| `DELETE` | `/clientes/{id}` | Desativa um cliente |
-| `PATCH` | `/clientes/{id}/reativar` | Reativa um cliente |
+```http
+GET /produtos?incluirInativos=true
+GET /armazens?incluirInativos=true
+GET /clientes?incluirInativos=true
+```
 
-### Exemplo: cadastrar um produto
+As listagens de estoque e movimentações não possuem esse filtro.
 
-**Requisição:** `POST /produtos`
+## Exemplos de requisições
+
+### Cadastrar um produto
+
+`POST /produtos`
 
 ```json
 {
@@ -145,69 +304,169 @@ Com a aplicação rodando, acesse o Swagger UI para testar os endpoints:
 }
 ```
 
-**Resposta:** `201 Created`
+### Cadastrar um armazém
+
+`POST /armazens`
 
 ```json
 {
-  "id": 1,
-  "sku": "SKU-001",
-  "nome": "Caixa de papelão",
-  "categoria": "Embalagens",
-  "preco": 10.50,
-  "ativo": true,
-  "criadoEm": "2026-12-14T02:14:29.887103"
+  "nome": "Armazém Central",
+  "localizacao": "São Paulo - SP"
 }
 ```
 
-![Swagger UI - requisição POST](docs/swagger-post.png)
-![Swagger UI - resposta do POST](docs/swagger-post-response.png)
+### Cadastrar um cliente
 
-### Listagem e paginação
-
-As listagens aceitam `page`, `size` e `sort`. Por padrão, retornam **apenas registros ativos**. Para incluir os desativados, use `incluirInativos=true`:
-
-```
-GET /produtos?page=0&size=10&sort=nome,asc
-GET /produtos?incluirInativos=true
-```
-
-![Swagger UI - requisição GET](docs/swagger-get.png)
-![Swagger UI - resposta do GET](docs/swagger-get-response.png)
-
-### Respostas de erro
-
-Os erros seguem o formato `ProblemDetail` do Spring:
-
-| Status | Quando acontece |
-|---|---|
-| `400 Bad Request` | Dados inválidos (campo vazio, valor fora do permitido) ou corpo da requisição malformado |
-| `404 Not Found` | Recurso não encontrado |
-| `409 Conflict` | Dado único repetido (ex.: SKU, nome do armazém ou documento já cadastrado) |
-
-Exemplo (`409`):
+`POST /clientes`
 
 ```json
 {
+  "nome": "Cliente Exemplo",
+  "documento": "12345678900",
+  "email": "cliente@exemplo.com",
+  "endereco": "São Paulo - SP"
+}
+```
+
+### Registrar uma entrada de estoque
+
+`POST /estoques/movimentacoes`
+
+```json
+{
+  "produtoId": 1,
+  "armazemId": 1,
+  "tipo": "ENTRADA",
+  "quantidade": 100,
+  "motivo": "Recebimento de mercadoria"
+}
+```
+
+### Registrar uma saída de estoque
+
+`POST /estoques/movimentacoes`
+
+```json
+{
+  "produtoId": 1,
+  "armazemId": 1,
+  "tipo": "SAIDA",
+  "quantidade": 15,
+  "motivo": "Separação de pedido"
+}
+```
+
+A saída é recusada quando a quantidade solicitada é maior que o saldo disponível.
+
+### Registrar um ajuste de estoque
+
+`POST /estoques/movimentacoes`
+
+```json
+{
+  "produtoId": 1,
+  "armazemId": 1,
+  "tipo": "AJUSTE",
+  "quantidade": 80,
+  "motivo": "Correção após inventário"
+}
+```
+
+No ajuste, a quantidade informada passa a ser o novo saldo. O motivo é obrigatório.
+
+### Definir quantidade mínima
+
+`PATCH /estoques/1/minimo`
+
+```json
+{
+  "quantidadeMinima": 20
+}
+```
+
+O ID utilizado na rota identifica o registro de estoque que terá seu limite mínimo atualizado.
+
+## Regras de negócio do estoque
+
+O controle de estoque considera a combinação entre produto e armazém. Assim, o mesmo produto pode possuir saldos independentes em diferentes locais.
+
+| Tipo | Comportamento |
+|---|---|
+| `ENTRADA` | Soma a quantidade informada ao saldo atual. |
+| `SAIDA` | Subtrai a quantidade informada, desde que exista saldo suficiente. |
+| `AJUSTE` | Define a quantidade informada como o novo saldo e exige um motivo. |
+
+Cada movimentação registra:
+
+- Tipo da operação.
+- Quantidade movimentada.
+- Saldo anterior.
+- Saldo posterior.
+- Motivo informado, quando aplicável.
+- Data e hora do registro.
+
+O método responsável pelo registro utiliza `@Transactional`, para manter a atualização do saldo e a gravação do histórico dentro da mesma transação.
+
+## Respostas de erro
+
+As exceções são centralizadas no `GlobalExceptionHandler`, que utiliza `ProblemDetail` para estruturar as respostas.
+
+| Status | Situação |
+|---|---|
+| `400 Bad Request` | Dados inválidos, JSON malformado, tipo de parâmetro incorreto ou regra de negócio violada. |
+| `404 Not Found` | Produto, armazém, cliente ou registro de estoque não encontrado. |
+| `409 Conflict` | Dados duplicados, tentativa de movimentar produto/armazém inativo ou estoque insuficiente. |
+
+Exemplo de conflito:
+
+```json
+{
+  "type": "about:blank",
   "title": "Conflito de dados",
   "status": 409,
   "detail": "Já existe um produto com este SKU!"
 }
 ```
 
-Exemplo (`400`, JSON malformado):
+Exemplo de validação:
 
 ```json
 {
-  "title": "JSON inválido",
+  "type": "about:blank",
+  "title": "Campo inválido",
   "status": 400,
-  "detail": "O corpo da requisição é inválido. Verifique as aspas, as vírgulas e se os números decimais usam ponto (ex.: 10.50)."
+  "detail": "Um ou mais campos são inválidos.",
+  "campos": {
+    "sku": "não deve estar em branco"
+  }
 }
 ```
 
-## 🗄️ Modelo de dados
+Os detalhes e mensagens retornados dependem da exceção e da validação que originaram a resposta.
+
+## Banco de dados
+
+O esquema é gerenciado pelo Flyway, com scripts SQL versionados em `src/main/resources/db/migration`.
+
+Migrations existentes:
+
+| Migration | Responsabilidade |
+|---|---|
+| `V1__criar_tabelas_base.sql` | Criação das tabelas de produtos, armazéns e clientes. |
+| `V2__adicionar_ativo_armazem.sql` | Adiciona o campo de status ativo aos armazéns. |
+| `V3__adicionar_ativo_cliente.sql` | Adiciona o campo de status ativo aos clientes. |
+| `V4__criar_tabelas_estoque.sql` | Cria as tabelas de estoque e movimentações, com chaves estrangeiras, restrições e índice. |
+
+O Hibernate está configurado com `ddl-auto: validate`, deixando a responsabilidade de evolução do esquema para as migrations do Flyway.
+
+### Modelo de dados atual
 
 ```mermaid
 erDiagram
+    PRODUTO ||--o{ ESTOQUE : possui
+    ARMAZEM ||--o{ ESTOQUE : armazena
+    ESTOQUE ||--o{ MOVIMENTACAO_ESTOQUE : registra
+
     PRODUTO {
         bigint id PK
         varchar sku UK
@@ -217,12 +476,14 @@ erDiagram
         boolean ativo
         timestamp criado_em
     }
+
     ARMAZEM {
         bigint id PK
         varchar nome UK
         varchar localizacao
         boolean ativo
     }
+
     CLIENTE {
         bigint id PK
         varchar nome
@@ -231,68 +492,63 @@ erDiagram
         varchar endereco
         boolean ativo
     }
+
+    ESTOQUE {
+        bigint id PK
+        bigint produto_id FK
+        bigint armazem_id FK
+        integer quantidade
+        integer quantidade_minima
+    }
+
+    MOVIMENTACAO_ESTOQUE {
+        bigint id PK
+        bigint estoque_id FK
+        varchar tipo
+        integer quantidade
+        integer quantidade_anterior
+        integer quantidade_posterior
+        varchar motivo
+        timestamp criado_em
+    }
 ```
 
-As relações entre as tabelas (estoque, pedidos e entregas) serão adicionadas nas próximas fases.
+O cadastro de clientes já está implementado, mas ainda não possui relacionamento com pedidos ou movimentações.
 
-## 🧠 Decisões técnicas
+## Decisões técnicas e aprendizados
 
-- **Flyway para versionar o banco:** o esquema do banco evolui por scripts SQL (`V1`, `V2`, `V3`...), e o Hibernate só valida (`ddl-auto: validate`). Assim, o banco é reproduzível em qualquer máquina e as mudanças ficam no histórico.
-- **DTOs com `record`:** a API recebe e devolve objetos próprios, sem expor as entidades do banco diretamente. Isso protege o modelo interno e permite validar a entrada.
-- **`BigDecimal` para valores monetários:** evita erros de arredondamento que acontecem com `double`.
-- **Desativação em vez de exclusão:** em logística, o histórico importa. Apagar um armazém, produto ou cliente com movimentações quebraria o rastreio, então o registro é apenas marcado como inativo.
-- **Tratamento global de erros:** um único `@RestControllerAdvice` converte as exceções do sistema em respostas HTTP padronizadas, mantendo os controllers simples.
-- **Camadas separadas:** `controller` (HTTP), `service` (regras de negócio) e `repository` (banco), para facilitar manutenção e testes.
-- **Configuração por variáveis de ambiente:** credenciais não ficam fixas no código.
+- **Separação em camadas:** controllers, services e repositories possuem responsabilidades distintas, evitando concentrar regras de negócio nos endpoints.
+- **DTOs com Records:** os objetos de requisição e resposta são separados das entidades JPA, com validação dos dados de entrada.
+- **Spring Data JPA:** utilização de métodos derivados, paginação e consultas personalizadas para recuperar os dados.
+- **Flyway:** evolução controlada do esquema do banco por migrations SQL, enquanto o Hibernate valida o mapeamento.
+- **BigDecimal:** utilizado para representar valores monetários, evitando problemas de precisão comuns em tipos de ponto flutuante.
+- **Desativação lógica:** preserva os registros e permite reativação, em vez de realizar exclusões físicas.
+- **Tratamento global de exceções:** centraliza a conversão de erros de aplicação em respostas HTTP.
+- **Transações:** utilização de `@Transactional` no registro de movimentações para manter a consistência entre saldo e histórico.
+- **Restrições no banco:** uso de chaves estrangeiras, unicidade, verificações de valores e índices para reforçar a integridade dos dados.
 
-## 🎓 Aprendizados
+## Segurança
 
-- **Flyway:** automação e versionamento do banco de dados por meio de scripts de migração.
-- **Spring Data JPA:** acesso simplificado ao banco, com consultas criadas a partir do nome dos métodos (como `findByAtivoTrue` e `existsBySkuAndIdNot`).
-- **Validação de duplicidade:** tratamento do erro `409 Conflict` para dados repetidos, inclusive na atualização de um registro (ignorando o próprio registro).
-- **Desativação lógica:** como desativar e reativar um registro usando os métodos HTTP corretos (`DELETE` e `PATCH`).
-- **Tratamento de erros:** padronização das respostas de erro (400, 404 e 409) em um único ponto da aplicação.
+O projeto possui Spring Security no classpath e uma configuração que, neste estágio de desenvolvimento, desabilita o CSRF e libera as requisições para todas as rotas (`permitAll`).
 
-## 🧰 Problemas comuns
+**A API ainda não possui autenticação ou autorização de usuários.** Essa configuração é destinada ao desenvolvimento local e não deve ser considerada adequada para exposição em produção.
 
-- **`failed to connect to the docker API`:** o Docker Desktop não está aberto. Inicie-o e aguarde a mensagem "Engine running".
-- **Porta 5432 em uso:** já existe um PostgreSQL rodando na máquina. Pare-o ou mude a porta no `docker-compose.yaml`.
-- **Erro 500 no Swagger ao listar:** o Swagger envia `sort=string` por padrão. Apague o valor do campo `sort` ou use `nome,asc`.
+## Roadmap
 
-## 📁 Estrutura do projeto
+- [x] **Fase 0:** estrutura inicial, Docker Compose e conexão com PostgreSQL.
+- [x] **Fase 1:** cadastro de produtos, armazéns e clientes, validações, tratamento de erros e Swagger.
+- [x] **Fase 2:** controle de estoque por armazém e movimentações de entrada, saída e ajuste.
+- [ ] **Fase 3:** pedidos, fluxo de status e entregas.
+- [ ] **Fase 4:** autenticação com JWT e perfis de acesso.
+- [ ] **Fase 5:** expansão dos relatórios e consultas operacionais.
+- [ ] **Fase 6:** ampliação da cobertura de testes automatizados com JUnit e Mockito.
+- [ ] **Fase 7:** Dockerfile e integração contínua com GitHub Actions.
+- [ ] **Fase 8:** deploy e documentação final.
 
-```
-src/main/java/br/com/logistica/logisticaapi
- ├─ config        configurações (segurança)
- ├─ controller    endpoints REST
- ├─ domain        entidades JPA
- ├─ dto           objetos de entrada e saída (records)
- ├─ exception     exceções próprias e tratamento global
- ├─ repository    acesso ao banco (Spring Data JPA)
- └─ service       regras de negócio
-
-src/main/resources
- ├─ application.yaml
- └─ db/migration   scripts do Flyway
-```
-
-## 🗺️ Roadmap
-
-- [x] **Fase 0:** estrutura do projeto, Docker Compose e conexão com o banco
-- [x] **Fase 1:** CRUD de produtos, armazéns e clientes, validação, erros e Swagger
-- [ ] **Fase 2:** controle de estoque por armazém e movimentações (entrada, saída, ajuste)
-- [ ] **Fase 3:** pedidos, fluxo de status e entregas
-- [ ] **Fase 4:** autenticação com JWT e perfis de acesso (ADMIN e OPERADOR)
-- [ ] **Fase 5:** relatórios e consultas (entregas atrasadas, estoque abaixo do mínimo)
-- [ ] **Fase 6:** testes automatizados (JUnit e Mockito)
-- [ ] **Fase 7:** Dockerfile e CI com GitHub Actions
-- [ ] **Fase 8:** deploy e documentação final
-
-> 🔒 **Segurança:** por enquanto a API está sem autenticação (todas as rotas liberadas), apenas para facilitar o desenvolvimento. A autenticação com JWT entra na Fase 4, antes de qualquer deploy.
-
-## 👤 Autor
+## Autor
 
 **Mateus dos Santos Araujo**
+
 Tecnólogo em Análise e Desenvolvimento de Sistemas · Desenvolvedor Java
 
 - LinkedIn: [linkedin.com/in/mateus-sanjo](https://www.linkedin.com/in/mateus-sanjo)

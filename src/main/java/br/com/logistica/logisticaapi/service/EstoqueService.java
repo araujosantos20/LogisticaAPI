@@ -43,7 +43,7 @@ public class EstoqueService {
         if (!produto.isAtivo()) throw new ConflitoException("Produto inativo!");
         if (!armazem.isAtivo()) throw new ConflitoException("Armazém inativo!");
 
-        if(dto.tipo() != TipoMovimentacao.AJUSTE && dto.quantidade() < 0) {
+        if(dto.tipo() != TipoMovimentacao.AJUSTE && dto.quantidade() <= 0) {
             throw new RegraDeNegocioException("O valor digitado precisa ser maior que 0!");
         }
 
