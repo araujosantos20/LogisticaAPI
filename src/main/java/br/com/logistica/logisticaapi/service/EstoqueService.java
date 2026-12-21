@@ -109,7 +109,7 @@ public class EstoqueService {
         Estoque estoqueEncontrado = estoqueRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Estoque não encontrado!"));
 
-        estoqueEncontrado.setQuantidade(dto.quantidadeMinima());
+        estoqueEncontrado.setQuantidadeMinima(dto.quantidadeMinima());
         return EstoqueResponse.fromEntity(estoqueRepository.save(estoqueEncontrado));
     }
 }
