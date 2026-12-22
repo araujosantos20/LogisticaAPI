@@ -22,7 +22,9 @@ public class Pedido {
     @JoinColumn(name = "armazem_id")
     private Armazem armazem;
 
+    @Enumerated(EnumType.STRING)
     private StatusPedido status;
+
     private BigDecimal total;
     private String motivoCancelamento;
     private LocalDateTime criadoEm = LocalDateTime.now();
@@ -112,5 +114,13 @@ public class Pedido {
     public void adicionarItem(ItemPedido item) {
         itens.add(item);
         item.setPedido(this);
+    }
+
+    public List<ItemPedido> getItens() {
+        return itens;
+    }
+
+    public void setItens(List<ItemPedido> itens) {
+        this.itens = itens;
     }
 }
