@@ -8,6 +8,8 @@ import br.com.logistica.logisticaapi.exception.ConflitoException;
 import br.com.logistica.logisticaapi.exception.RecursoNaoEncontradoException;
 import br.com.logistica.logisticaapi.exception.RegraDeNegocioException;
 import br.com.logistica.logisticaapi.repository.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,5 +77,31 @@ public class PedidoService {
         pedido.setAtualizadoEm(LocalDateTime.now());
 
         return PedidoResponse.fromEntity(pedidoRepository.save(pedido));
+    }
+
+    @Transactional(readOnly = true)
+    public PedidoResponse buscarPorId(long id) {
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado!"));
+
+        return PedidoResponse.fromEntity(pedido);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PedidoResponse> listarPedidos(Long clienteId, StatusPedido status, Pageable pageable) {
+
+        if(status != null && clienteId != null) {
+            Page<Pedido> pedidos = pedidoRepository.findByStatusAndClienteId(status, clienteId, pageable);
+            return pedidos.map(PedidoResponse::fromEntity);
+        } else if (status != null) {
+            Page<Pedido> pedidos = pedidoRepository.findByStatus(status, pageable);
+            return pedidos.map(PedidoResponse::fromEntity);
+        } else if (clienteId != null) {
+            Page<Pedido> pedidos = pedidoRepository.findByClienteId(clienteId, pageable);
+            return pedidos.map(PedidoResponse::fromEntity);
+        }
+
+        Page<Pedido> pedidos = pedidoRepository.findAll(pageable);
+        return pedidos.map(PedidoResponse::fromEntity);
     }
 }
