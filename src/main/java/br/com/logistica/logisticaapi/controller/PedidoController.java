@@ -39,4 +39,9 @@ public class PedidoController {
                                                               @PageableDefault(sort = "criadoEm", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(service.listarPedidos(clienteId, status, pageable));
     }
+
+    @PatchMapping("/{id}/confirmar")
+    public ResponseEntity<PedidoResponse> confirmar(@PathVariable long id) {
+        return ResponseEntity.ok(service.confirmar(id));
+    }
 }

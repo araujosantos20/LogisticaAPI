@@ -2,6 +2,7 @@ package br.com.logistica.logisticaapi.service;
 
 import br.com.logistica.logisticaapi.domain.*;
 import br.com.logistica.logisticaapi.dto.ItemPedidoRequest;
+import br.com.logistica.logisticaapi.dto.MovimentacaoRequest;
 import br.com.logistica.logisticaapi.dto.PedidoRequest;
 import br.com.logistica.logisticaapi.dto.PedidoResponse;
 import br.com.logistica.logisticaapi.exception.ConflitoException;
@@ -25,12 +26,14 @@ public class PedidoService {
     private final ArmazemRepository armazemRepository;
     private final ClienteRepository clienteRepository;
     private final PedidoRepository pedidoRepository;
+    private final EstoqueService estoqueService;
 
-    public PedidoService(ProdutoRepository produtoRepository, ArmazemRepository armazemRepository, ClienteRepository clienteRepository, PedidoRepository pedidoRepository) {
+    public PedidoService(ProdutoRepository produtoRepository, ArmazemRepository armazemRepository, ClienteRepository clienteRepository, PedidoRepository pedidoRepository, EstoqueService estoqueService) {
         this.produtoRepository = produtoRepository;
         this.armazemRepository = armazemRepository;
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
+        this.estoqueService = estoqueService;
     }
 
     @Transactional
@@ -103,5 +106,31 @@ public class PedidoService {
 
         Page<Pedido> pedidos = pedidoRepository.findAll(pageable);
         return pedidos.map(PedidoResponse::fromEntity);
+    }
+
+    @Transactional
+    public PedidoResponse confirmar(long id) {
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado!"));
+
+        if(pedido.getStatus() != StatusPedido.CRIADO) {
+            throw new ConflitoException("Só é possível confirmar pedidos com status CRIADO!!");
+        }
+
+        for(ItemPedido itens : pedido.getItens()) {
+            MovimentacaoRequest dto = new MovimentacaoRequest(
+                    itens.getProduto().getId(),
+                    pedido.getArmazem().getId(),
+                    TipoMovimentacao.SAIDA,
+                    itens.getQuantidade(),
+                    "Pedido: #" + pedido.getId()
+            );
+            estoqueService.registrar(dto);
+        }
+
+        pedido.setStatus(StatusPedido.CONFIRMADO);
+        pedido.setAtualizadoEm(LocalDateTime.now());
+
+        return PedidoResponse.fromEntity(pedidoRepository.save(pedido));
     }
 }
