@@ -25,13 +25,15 @@ public class PedidoService {
     private final ClienteRepository clienteRepository;
     private final PedidoRepository pedidoRepository;
     private final EstoqueService estoqueService;
+    private final EntregaRepository entregaRepository;
 
-    public PedidoService(ProdutoRepository produtoRepository, ArmazemRepository armazemRepository, ClienteRepository clienteRepository, PedidoRepository pedidoRepository, EstoqueService estoqueService) {
+    public PedidoService(ProdutoRepository produtoRepository, ArmazemRepository armazemRepository, ClienteRepository clienteRepository, PedidoRepository pedidoRepository, EstoqueService estoqueService, EntregaRepository entregaRepository) {
         this.produtoRepository = produtoRepository;
         this.armazemRepository = armazemRepository;
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
         this.estoqueService = estoqueService;
+        this.entregaRepository = entregaRepository;
     }
 
     @Transactional
@@ -169,6 +171,28 @@ public class PedidoService {
         validarStatus(pedido, StatusPedido.CONFIRMADO);
 
         pedido.setStatus(StatusPedido.SEPARADO);
+        pedido.setAtualizadoEm(LocalDateTime.now());
+
+        return PedidoResponse.fromEntity(pedidoRepository.save(pedido));
+    }
+
+    @Transactional
+    public PedidoResponse despachar(long id, DespachoRequest dto) {
+
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado!"));
+
+        validarStatus(pedido, StatusPedido.SEPARADO);
+
+        Entrega entrega = new Entrega();
+        entrega.setPedido(pedido);
+        entrega.setTransportadora(dto.transportadora());
+        entrega.setCodigoRastreio(dto.codigoRastreio());
+        entrega.setPrevisaoEntrega(dto.previsaoEntrega());
+
+        entregaRepository.save(entrega);
+
+        pedido.setStatus(StatusPedido.EM_TRANSITO);
         pedido.setAtualizadoEm(LocalDateTime.now());
 
         return PedidoResponse.fromEntity(pedidoRepository.save(pedido));

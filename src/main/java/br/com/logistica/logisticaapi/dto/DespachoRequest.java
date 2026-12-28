@@ -5,12 +5,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+
 
 public record DespachoRequest(
-        @NotNull Long pedidoId,
         @NotBlank @Size(max = 100) String transportadora,
         @Size(max = 50) String codigoRastreio,
-        @NotNull @FutureOrPresent LocalDateTime previsaoEntrega
+        @NotNull @FutureOrPresent LocalDate previsaoEntrega
         ) {
 }
