@@ -1,14 +1,12 @@
 package br.com.logistica.logisticaapi.service;
 
 import br.com.logistica.logisticaapi.domain.*;
-import br.com.logistica.logisticaapi.dto.ItemPedidoRequest;
-import br.com.logistica.logisticaapi.dto.MovimentacaoRequest;
-import br.com.logistica.logisticaapi.dto.PedidoRequest;
-import br.com.logistica.logisticaapi.dto.PedidoResponse;
+import br.com.logistica.logisticaapi.dto.*;
 import br.com.logistica.logisticaapi.exception.ConflitoException;
 import br.com.logistica.logisticaapi.exception.RecursoNaoEncontradoException;
 import br.com.logistica.logisticaapi.exception.RegraDeNegocioException;
 import br.com.logistica.logisticaapi.repository.*;
+import org.springframework.cglib.core.Local;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -129,6 +127,38 @@ public class PedidoService {
         }
 
         pedido.setStatus(StatusPedido.CONFIRMADO);
+        pedido.setAtualizadoEm(LocalDateTime.now());
+
+        return PedidoResponse.fromEntity(pedidoRepository.save(pedido));
+    }
+
+    @Transactional
+    public PedidoResponse cancelar(long id, CancelamentoRequest dto) {
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado!"));
+
+        // Lista com todos os status que não podem ser cancelados
+        Set<StatusPedido> naoCancelaveis = Set.of(StatusPedido.EM_TRANSITO, StatusPedido.ENTREGUE, StatusPedido.CANCELADO);
+
+        if(naoCancelaveis.contains(pedido.getStatus())) {
+            throw new ConflitoException("O pedido " + pedido.getStatus() + " não pode ser cancelado!");
+        }
+
+        if (pedido.getStatus() != StatusPedido.CRIADO) {
+            for (ItemPedido itens : pedido.getItens()) {
+                MovimentacaoRequest mov = new MovimentacaoRequest(
+                        itens.getProduto().getId(),
+                        pedido.getArmazem().getId(),
+                        TipoMovimentacao.ENTRADA,
+                        itens.getQuantidade(),
+                        "Cancelamento do Pedido #" + pedido.getId()
+                );
+                estoqueService.registrar(mov);
+            }
+        }
+
+        pedido.setStatus(StatusPedido.CANCELADO);
+        pedido.setMotivoCancelamento(dto.motivo());
         pedido.setAtualizadoEm(LocalDateTime.now());
 
         return PedidoResponse.fromEntity(pedidoRepository.save(pedido));

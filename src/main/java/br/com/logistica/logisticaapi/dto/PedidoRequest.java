@@ -1,6 +1,5 @@
 package br.com.logistica.logisticaapi.dto;
 
-import br.com.logistica.logisticaapi.domain.ItemPedido;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

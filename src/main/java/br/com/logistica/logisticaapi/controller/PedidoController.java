@@ -1,6 +1,7 @@
 package br.com.logistica.logisticaapi.controller;
 
 import br.com.logistica.logisticaapi.domain.StatusPedido;
+import br.com.logistica.logisticaapi.dto.CancelamentoRequest;
 import br.com.logistica.logisticaapi.dto.PedidoRequest;
 import br.com.logistica.logisticaapi.dto.PedidoResponse;
 import br.com.logistica.logisticaapi.service.PedidoService;
@@ -43,5 +44,10 @@ public class PedidoController {
     @PatchMapping("/{id}/confirmar")
     public ResponseEntity<PedidoResponse> confirmar(@PathVariable long id) {
         return ResponseEntity.ok(service.confirmar(id));
+    }
+
+    @PatchMapping("/{id}/cancelar")
+    public ResponseEntity<PedidoResponse> cancelar(@PathVariable long id, @Valid @RequestBody CancelamentoRequest dto) {
+        return ResponseEntity.ok(service.cancelar(id, dto));
     }
 }
