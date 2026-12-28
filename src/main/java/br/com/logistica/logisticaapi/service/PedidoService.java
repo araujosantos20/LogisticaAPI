@@ -111,9 +111,7 @@ public class PedidoService {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado!"));
 
-        if(pedido.getStatus() != StatusPedido.CRIADO) {
-            throw new ConflitoException("Só é possível confirmar pedidos com status CRIADO! Status atual: " + pedido.getStatus());
-        }
+        validarStatus(pedido, StatusPedido.CRIADO);
 
         for(ItemPedido itens : pedido.getItens()) {
             MovimentacaoRequest dto = new MovimentacaoRequest(
@@ -162,5 +160,23 @@ public class PedidoService {
         pedido.setAtualizadoEm(LocalDateTime.now());
 
         return PedidoResponse.fromEntity(pedidoRepository.save(pedido));
+    }
+
+    public PedidoResponse separar(long id) {
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado!"));
+
+        validarStatus(pedido, StatusPedido.CONFIRMADO);
+
+        pedido.setStatus(StatusPedido.SEPARADO);
+        pedido.setAtualizadoEm(LocalDateTime.now());
+
+        return PedidoResponse.fromEntity(pedidoRepository.save(pedido));
+    }
+
+    private void validarStatus(Pedido pedido, StatusPedido statusEsperado) {
+        if(statusEsperado != pedido.getStatus()) {
+            throw new ConflitoException("O pedido precisa estar com status "+ statusEsperado + ", mas está " + pedido.getStatus());
+        }
     }
 }
