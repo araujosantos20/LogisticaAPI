@@ -114,7 +114,7 @@ public class PedidoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado!"));
 
         if(pedido.getStatus() != StatusPedido.CRIADO) {
-            throw new ConflitoException("Só é possível confirmar pedidos com status CRIADO!!");
+            throw new ConflitoException("Só é possível confirmar pedidos com status CRIADO!\nStatus atual: " + pedido.getStatus());
         }
 
         for(ItemPedido itens : pedido.getItens()) {
