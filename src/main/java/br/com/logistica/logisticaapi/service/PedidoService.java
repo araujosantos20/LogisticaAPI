@@ -112,7 +112,7 @@ public class PedidoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado!"));
 
         if(pedido.getStatus() != StatusPedido.CRIADO) {
-            throw new ConflitoException("Só é possível confirmar pedidos com status CRIADO!\nStatus atual: " + pedido.getStatus());
+            throw new ConflitoException("Só é possível confirmar pedidos com status CRIADO! Status atual: " + pedido.getStatus());
         }
 
         for(ItemPedido itens : pedido.getItens()) {
@@ -141,7 +141,7 @@ public class PedidoService {
         Set<StatusPedido> naoCancelaveis = Set.of(StatusPedido.EM_TRANSITO, StatusPedido.ENTREGUE, StatusPedido.CANCELADO);
 
         if(naoCancelaveis.contains(pedido.getStatus())) {
-            throw new ConflitoException("O pedido " + pedido.getStatus() + " não pode ser cancelado!");
+            throw new ConflitoException("O pedido  do status" + pedido.getStatus() + " não pode ser cancelado!");
         }
 
         if (pedido.getStatus() != StatusPedido.CRIADO) {
