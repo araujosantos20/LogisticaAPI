@@ -141,7 +141,7 @@ public class PedidoService {
         Set<StatusPedido> naoCancelaveis = Set.of(StatusPedido.EM_TRANSITO, StatusPedido.ENTREGUE, StatusPedido.CANCELADO);
 
         if(naoCancelaveis.contains(pedido.getStatus())) {
-            throw new ConflitoException("O pedido  do status" + pedido.getStatus() + " não pode ser cancelado!");
+            throw new ConflitoException("O pedido está no status " + pedido.getStatus() + " e não pode ser cancelado!");
         }
 
         if (pedido.getStatus() != StatusPedido.CRIADO) {
