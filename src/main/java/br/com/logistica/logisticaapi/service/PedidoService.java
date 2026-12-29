@@ -217,7 +217,7 @@ public class PedidoService {
         return PedidoResponse.fromEntity(pedidoRepository.save(pedido));
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public EntregaResponse buscarEntregaDoPedido(long id) {
         Entrega entrega = entregaRepository.findByPedidoId(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Entrega não encontrada!"));
