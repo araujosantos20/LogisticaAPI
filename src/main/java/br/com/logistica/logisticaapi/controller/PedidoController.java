@@ -65,7 +65,7 @@ public class PedidoController {
     }
 
     @GetMapping("/{id}/entrega")
-    public ResponseEntity<EntregaResponse> buscarEntregaPorId(@PathVariable long id) {
-        return ResponseEntity.ok(service.buscarEntregaPorId(id));
+    public ResponseEntity<EntregaResponse> buscarEntregaDoPedido(@PathVariable long id) {
+        return ResponseEntity.ok(service.buscarEntregaDoPedido(id));
     }
 }

@@ -6,7 +6,6 @@ import br.com.logistica.logisticaapi.exception.ConflitoException;
 import br.com.logistica.logisticaapi.exception.RecursoNaoEncontradoException;
 import br.com.logistica.logisticaapi.exception.RegraDeNegocioException;
 import br.com.logistica.logisticaapi.repository.*;
-import org.springframework.cglib.core.Local;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -218,7 +217,8 @@ public class PedidoService {
         return PedidoResponse.fromEntity(pedidoRepository.save(pedido));
     }
 
-    public EntregaResponse buscarEntregaPorId(long id) {
+    @Transactional
+    public EntregaResponse buscarEntregaDoPedido(long id) {
         Entrega entrega = entregaRepository.findByPedidoId(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Entrega não encontrada!"));
 
