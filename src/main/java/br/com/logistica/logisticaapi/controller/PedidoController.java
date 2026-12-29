@@ -1,9 +1,7 @@
 package br.com.logistica.logisticaapi.controller;
 
 import br.com.logistica.logisticaapi.domain.StatusPedido;
-import br.com.logistica.logisticaapi.dto.CancelamentoRequest;
-import br.com.logistica.logisticaapi.dto.PedidoRequest;
-import br.com.logistica.logisticaapi.dto.PedidoResponse;
+import br.com.logistica.logisticaapi.dto.*;
 import br.com.logistica.logisticaapi.service.PedidoService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -49,5 +47,25 @@ public class PedidoController {
     @PatchMapping("/{id}/cancelar")
     public ResponseEntity<PedidoResponse> cancelar(@PathVariable long id, @Valid @RequestBody CancelamentoRequest dto) {
         return ResponseEntity.ok(service.cancelar(id, dto));
+    }
+
+    @PatchMapping("/{id}/separar")
+    public ResponseEntity<PedidoResponse> separar(@PathVariable long id) {
+        return ResponseEntity.ok(service.separar(id));
+    }
+
+    @PatchMapping("/{id}/despachar")
+    public ResponseEntity<PedidoResponse> despachar(@PathVariable long id, @Valid @RequestBody DespachoRequest dto) {
+        return ResponseEntity.ok(service.despachar(id, dto));
+    }
+
+    @PatchMapping("/{id}/entregar")
+    public ResponseEntity<PedidoResponse> entregar(@PathVariable long id) {
+        return ResponseEntity.ok(service.entregar(id));
+    }
+
+    @GetMapping("/{id}/entrega")
+    public ResponseEntity<EntregaResponse> buscarEntregaPorId(@PathVariable long id) {
+        return ResponseEntity.ok(service.buscarEntregaPorId(id));
     }
 }

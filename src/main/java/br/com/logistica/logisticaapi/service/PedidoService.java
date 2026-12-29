@@ -164,6 +164,7 @@ public class PedidoService {
         return PedidoResponse.fromEntity(pedidoRepository.save(pedido));
     }
 
+    @Transactional
     public PedidoResponse separar(long id) {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado!"));
@@ -196,6 +197,32 @@ public class PedidoService {
         pedido.setAtualizadoEm(LocalDateTime.now());
 
         return PedidoResponse.fromEntity(pedidoRepository.save(pedido));
+    }
+
+    @Transactional
+    public PedidoResponse entregar(long id) {
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado!"));
+
+        validarStatus(pedido, StatusPedido.EM_TRANSITO);
+
+        Entrega entrega = entregaRepository.findByPedidoId(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Entrega não encontrada!"));
+
+        entrega.setDataEntrega(LocalDateTime.now());
+        entregaRepository.save(entrega);
+
+        pedido.setStatus(StatusPedido.ENTREGUE);
+        pedido.setAtualizadoEm(LocalDateTime.now());
+
+        return PedidoResponse.fromEntity(pedidoRepository.save(pedido));
+    }
+
+    public EntregaResponse buscarEntregaPorId(long id) {
+        Entrega entrega = entregaRepository.findByPedidoId(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Entrega não encontrada!"));
+
+        return EntregaResponse.fromEntity(entrega);
     }
 
     private void validarStatus(Pedido pedido, StatusPedido statusEsperado) {
